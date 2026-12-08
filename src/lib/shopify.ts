@@ -1,10 +1,9 @@
-import { toast } from "sonner";
+// Catálogo do bazar vem do Lovable Cloud (tabela products). O formato "ShopifyProduct"
+// foi mantido para não mudar as vitrines, filtros e página de produto.
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
-export const SHOPIFY_API_VERSION = "2026-10";
-export const SHOPIFY_STORE_PERMANENT_DOMAIN = "td6q-3csbbj-za.myshopify.com";
-export const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
-export const SHOPIFY_STOREFRONT_TOKEN = "9fef4712301b8a3c783d3cae3e0e3eb8";
-export const SHOPIFY_ACCOUNT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/account`;
+export type ProductRow = Tables<"products">;
 
 export interface ShopifyProduct {
   node: {
@@ -34,62 +33,67 @@ export interface ShopifyProduct {
   };
 }
 
-const PRODUCT_FIELDS = `
-  id title description handle vendor productType tags createdAt availableForSale
-  priceRange { minVariantPrice { amount currencyCode } }
-  images(first: 10) { edges { node { url altText } } }
-  variants(first: 10) { edges { node { id title price { amount currencyCode } availableForSale selectedOptions { name value } } } }
-  options { name values }
-`;
+export const IMAGE_BUCKET = "product-images";
 
-export const PRODUCTS_QUERY = `
-  query GetProducts($first: Int!, $query: String) {
-    products(first: $first, query: $query, sortKey: CREATED_AT, reverse: true) { edges { node { ${PRODUCT_FIELDS} } } }
+/** Fotos enviadas pelo painel ficam guardadas por caminho; as antigas por URL completa. */
+export async function resolveImageUrls(paths: string[]): Promise<Record<string, string>> {
+  const stored = [...new Set(paths.filter((p) => !/^https?:\/\//.test(p)))];
+  const map: Record<string, string> = {};
+  for (const p of paths) if (/^https?:\/\//.test(p)) map[p] = p;
+  if (stored.length) {
+    const { data } = await supabase.storage.from(IMAGE_BUCKET).createSignedUrls(stored, 60 * 60 * 24);
+    for (const d of data ?? []) if (d.path && d.signedUrl) map[d.path] = d.signedUrl;
   }
-`;
+  return map;
+}
 
-export const PRODUCT_BY_HANDLE_QUERY = `
-  query GetProduct($handle: String!) { product(handle: $handle) { ${PRODUCT_FIELDS} } }
-`;
-
-export async function storefrontApiRequest(query: string, variables: Record<string, unknown> = {}) {
-  const response = await fetch(SHOPIFY_STOREFRONT_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Shopify-Storefront-Access-Token": SHOPIFY_STOREFRONT_TOKEN,
+export function rowToProduct(r: ProductRow, urls: Record<string, string>): ShopifyProduct {
+  const tags = [
+    `cat:${r.category}`,
+    r.tipo && `tipo:${r.tipo}`,
+    r.estado && `estado:${r.estado}`,
+    r.peca && `peca:${r.peca}`,
+    r.novidade && "novidade",
+    r.destaque && "destaque",
+    r.provador && "provador",
+    ...Object.entries((r.measures ?? {}) as Record<string, number>).map(([k, v]) => `${k}:${v}`),
+  ].filter((t): t is string => !!t);
+  const available = r.status === "disponivel" && !r.archived;
+  const price = { amount: String(r.price), currencyCode: "BRL" };
+  const size = r.tamanho || "Único";
+  return {
+    node: {
+      id: r.id,
+      title: r.title,
+      description: r.description,
+      handle: r.handle,
+      vendor: "",
+      productType: r.tipo ?? "",
+      tags,
+      createdAt: r.created_at,
+      availableForSale: available,
+      priceRange: { minVariantPrice: price },
+      images: { edges: r.images.map((p) => ({ node: { url: urls[p] ?? p, altText: r.title } })) },
+      variants: { edges: [{ node: { id: r.id, title: size, price, availableForSale: available, selectedOptions: [{ name: "Tamanho", value: size }] } }] },
+      options: [{ name: "Tamanho", values: [size] }],
     },
-    body: JSON.stringify({ query, variables }),
-  });
-
-  if (response.status === 402) {
-    if (typeof window !== "undefined") {
-      toast.error("Shopify: pagamento necessário", {
-        description:
-          "O acesso à loja exige um plano ativo do Shopify. Acesse admin.shopify.com para atualizar.",
-      });
-    }
-    return undefined;
-  }
-  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-  const data = await response.json();
-  if (data.errors) {
-    throw new Error(
-      `Error calling Shopify: ${data.errors.map((e: { message: string }) => e.message).join(", ")}`,
-    );
-  }
-  return data;
+  };
 }
 
 export async function fetchProducts(): Promise<ShopifyProduct[]> {
-  const data = await storefrontApiRequest(PRODUCTS_QUERY, { first: 100 });
-  return data?.data?.products?.edges ?? [];
+  const { data, error } = await supabase
+    .from("products").select("*").eq("archived", false).neq("status", "vendido")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const urls = await resolveImageUrls((data ?? []).flatMap((r) => r.images));
+  return (data ?? []).map((r) => rowToProduct(r, urls));
 }
 
 export async function fetchProduct(handle: string): Promise<ShopifyProduct | null> {
-  const data = await storefrontApiRequest(PRODUCT_BY_HANDLE_QUERY, { handle });
-  const node = data?.data?.product;
-  return node ? { node } : null;
+  const { data, error } = await supabase.from("products").select("*").eq("handle", handle).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return rowToProduct(data, await resolveImageUrls(data.images));
 }
 
 export const productsQueryOptions = {

@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, Loader2, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { CATEGORIES, MEASURE_LABELS } from "@/lib/catalog";
+import { IMAGE_BUCKET, resolveImageUrls, type ProductRow } from "@/lib/shopify";
+
+const input = "mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-hidden focus:ring-2 focus:ring-ring";
+const PECAS = ["vestido", "blusa", "saia", "camisa", "camiseta", "bermuda", "calca", "moletom"];
+
+const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+export function ProductForm({ product, onDone }: { product: ProductRow | null; onDone: () => void }) {
+  const [f, setF] = useState({
+    title: product?.title ?? "", description: product?.description ?? "", price: product ? String(product.price) : "",
+    category: product?.category ?? "feminino", tipo: product?.tipo ?? "", estado: product?.estado ?? "Ótimo estado",
+    tamanho: product?.tamanho ?? "", peca: product?.peca ?? "",
+    novidade: product?.novidade ?? true, destaque: product?.destaque ?? false, provador: product?.provador ?? false,
+  });
+  const [measures, setMeasures] = useState<Record<string, string>>(
+    Object.fromEntries(Object.entries((product?.measures ?? {}) as Record<string, number>).map(([k, v]) => [k, String(v)])),
+  );
+  const [images, setImages] = useState<string[]>(product?.images ?? []);
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const cat = CATEGORIES.find((c) => c.slug === f.category);
+
+  useEffect(() => { void resolveImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
+
+  const upload = async (files: FileList | null) => {
+    if (!files) return;
+    setBusy(true);
+    for (const file of Array.from(files)) {
+      const path = `${crypto.randomUUID()}.${file.name.split(".").pop() ?? "jpg"}`;
+      const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file);
+      if (error) toast.error(`Não foi possível enviar ${file.name}`);
+      else setImages((p) => [...p, path]);
+    }
+    setBusy(false);
+  };
+  const move = (i: number, d: number) => setImages((p) => {
+    const n = [...p]; const j = i + d; if (j < 0 || j >= n.length) return p;
+    [n[i], n[j]] = [n[j]!, n[i]!]; return n;
+  });
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const price = parseFloat(f.price.replace(",", "."));
+    if (!f.title.trim() || Number.isNaN(price)) return void toast.error("Preencha nome e preço.");
+    setBusy(true);
+    const m = Object.fromEntries(Object.entries(measures).filter(([, v]) => v.trim()).map(([k, v]) => [k, parseFloat(v.replace(",", "."))]).filter(([, v]) => !Number.isNaN(v)));
+    const row = {
+      title: f.title.trim(), description: f.description, price, category: f.category,
+      tipo: f.tipo || null, estado: f.estado || null, tamanho: f.tamanho || null, peca: f.peca || null,
+      novidade: f.novidade, destaque: f.destaque, provador: f.provador, measures: m, images, updated_at: new Date().toISOString(),
+    };
+    const { error } = product
+      ? await supabase.from("products").update(row).eq("id", product.id)
+      : await supabase.from("products").insert({ ...row, handle: `${slugify(f.title)}-${Math.random().toString(36).slice(2, 6)}` });
+    setBusy(false);
+    if (error) return void toast.error("Não foi possível salvar a peça.");
+    toast.success(product ? "Peça atualizada!" : "Peça cadastrada!");
+    onDone();
+  };
+
+  return (
+    <form onSubmit={save} className="space-y-4 rounded-3xl bg-card p-5 shadow-soft">
+      <h2 className="font-display text-2xl">{product ? "Editar peça" : "Nova peça"}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm font-semibold sm:col-span-2">Nome<input className={input} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
+        <label className="text-sm font-semibold sm:col-span-2">Descrição<textarea className={input} rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
+        <label className="text-sm font-semibold">Preço (R$)<input className={input} inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
+        <label className="text-sm font-semibold">Categoria
+          <select className={input} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value, tamanho: "" })}>
+            {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">Tipo de peça<input className={input} placeholder="Vestidos, Sapatos, Acessórios..." value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} /></label>
+        <label className="text-sm font-semibold">Estado<input className={input} value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value })} /></label>
+        {cat && cat.sizes.length > 0 && (
+          <label className="text-sm font-semibold">Tamanho
+            <select className={input} value={f.tamanho} onChange={(e) => setF({ ...f, tamanho: e.target.value })}>
+              <option value="">—</option>{cat.sizes.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="text-sm font-semibold">Formato no provador 3D
+          <select className={input} value={f.peca} onChange={(e) => setF({ ...f, peca: e.target.value })}>
+            <option value="">—</option>{PECAS.map((p) => <option key={p}>{p}</option>)}
+          </select>
+        </label>
+      </div>
+      <fieldset>
+        <legend className="text-sm font-semibold">Medidas reais (cm)</legend>
+        <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {Object.entries(MEASURE_LABELS).map(([k, label]) => (
+            <label key={k} className="text-xs font-semibold">{label}<input className={input} inputMode="decimal" value={measures[k] ?? ""} onChange={(e) => setMeasures({ ...measures, [k]: e.target.value })} /></label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="flex flex-wrap gap-4 text-sm font-semibold">
+        {(["novidade", "destaque", "provador"] as const).map((k) => (
+          <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} />
+            {k === "novidade" ? "Novidade" : k === "destaque" ? "Destaque" : "Disponibilizar no provador virtual"}</label>
+        ))}
+      </div>
+      <div>
+        <p className="text-sm font-semibold">Fotos (a primeira é a capa)</p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          {images.map((p, i) => (
+            <div key={p} className="relative w-24">
+              <img src={urls[p]} alt="" className="h-28 w-24 rounded-xl bg-muted object-cover" />
+              <div className="mt-1 flex justify-between">
+                <button type="button" aria-label="Mover para trás" onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4 -rotate-90" /></button>
+                <button type="button" aria-label="Remover foto" onClick={() => setImages(images.filter((x) => x !== p))}><X className="h-4 w-4 text-wine" /></button>
+                <button type="button" aria-label="Mover para frente" onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4 -rotate-90" /></button>
+              </div>
+            </div>
+          ))}
+          <label className="flex h-28 w-24 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border text-center text-xs text-muted-foreground">
+            + Adicionar fotos<input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void upload(e.target.files)} />
+          </label>
+        </div>
+      </div>
+      <div className="flex gap-3">
+        <button type="button" onClick={onDone} className="flex-1 rounded-full border border-border py-3 font-semibold">Cancelar</button>
+        <button disabled={busy} className="flex-[2] rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">{busy ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Salvar peça"}</button>
+      </div>
+    </form>
+  );
+}

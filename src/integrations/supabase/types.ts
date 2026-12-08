@@ -14,6 +14,153 @@ export type Database = {
   }
   public: {
     Tables: {
+      order_items: {
+        Row: {
+          id: string
+          order_id: string
+          price: number
+          product_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          order_id: string
+          price: number
+          product_id: string
+          title: string
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          price?: number
+          product_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address: Json | null
+          created_at: string
+          delivery_method: string
+          id: string
+          pickup_by: string | null
+          status: string
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: Json | null
+          created_at?: string
+          delivery_method: string
+          id?: string
+          pickup_by?: string | null
+          status?: string
+          total?: number
+          user_id: string
+        }
+        Update: {
+          address?: Json | null
+          created_at?: string
+          delivery_method?: string
+          id?: string
+          pickup_by?: string | null
+          status?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          archived: boolean
+          category: string
+          created_at: string
+          description: string
+          destaque: boolean
+          estado: string | null
+          handle: string
+          id: string
+          images: string[]
+          measures: NonNullable<Json>
+          novidade: boolean
+          peca: string | null
+          price: number
+          provador: boolean
+          sold_at: string | null
+          sold_price: number | null
+          status: string
+          tamanho: string | null
+          tipo: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          destaque?: boolean
+          estado?: string | null
+          handle: string
+          id?: string
+          images?: string[]
+          measures?: NonNullable<Json>
+          novidade?: boolean
+          peca?: string | null
+          price?: number
+          provador?: boolean
+          sold_at?: string | null
+          sold_price?: number | null
+          status?: string
+          tamanho?: string | null
+          tipo?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          destaque?: boolean
+          estado?: string | null
+          handle?: string
+          id?: string
+          images?: string[]
+          measures?: NonNullable<Json>
+          novidade?: boolean
+          peca?: string | null
+          price?: number
+          provador?: boolean
+          sold_at?: string | null
+          sold_price?: number | null
+          status?: string
+          tamanho?: string | null
+          tipo?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           cpf: string
@@ -42,15 +189,49 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      place_order: {
+        Args: {
+          _address: Json
+          _delivery: string
+          _pickup_by: string
+          _product_ids: string[]
+        }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -177,6 +358,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

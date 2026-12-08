@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { ProductForm } from "@/components/admin/ProductForm";
+import { SalesReport } from "@/components/admin/SalesReport";
+import { CATEGORIES } from "@/lib/catalog";
+import { ORDER_STATUS } from "@/lib/orders";
+import { formatPrice, type ProductRow } from "@/lib/shopify";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({ meta: [{ title: "Painel — Reutilize com Amor" }, { name: "robots", content: "noindex" }] }),
+  component: AdminPage,
+});
+
+type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; order_items: Array<{ title: string }> };
+type Tab = "pecas" | "pedidos" | "vendidas" | "relatorios";
+const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
+
+function AdminPage() {
+  const qc = useQueryClient();
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [tab, setTab] = useState<Tab>("pecas");
+  const [products, setProducts] = useState<ProductRow[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [people, setPeople] = useState<Record<string, { nome: string; telefone: string }>>({});
+  const [editing, setEditing] = useState<ProductRow | null | "new">(null);
+
+  const load = useCallback(async () => {
+    const [{ data: p }, { data: o }] = await Promise.all([
+      supabase.from("products").select("*").order("created_at", { ascending: false }),
+      supabase.from("orders").select("*, order_items(title)").order("created_at", { ascending: false }),
+    ]);
+    setProducts(p ?? []);
+    setOrders((o ?? []) as Order[]);
+    const ids = [...new Set((o ?? []).map((x) => x.user_id))];
+    if (ids.length) {
+      const { data: pr } = await supabase.from("profiles").select("id, nome, telefone").in("id", ids);
+      setPeople(Object.fromEntries((pr ?? []).map((x) => [x.id, x])));
+    }
+    void qc.invalidateQueries();
+  }, [qc]);
+
+  useEffect(() => {
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", u.user?.id ?? "").eq("role", "admin");
+      const ok = !!data?.length;
+      setAllowed(ok);
+      if (ok) void load();
+    })();
+  }, [load]);
+
+  const markSold = async (p: ProductRow) => {
+    const { error } = await supabase.from("products").update({ status: "vendido", sold_at: new Date().toISOString(), sold_price: p.price, archived: true }).eq("id", p.id);
+    if (error) return void toast.error("Não foi possível marcar como vendida.");
+    toast.success("Peça arquivada em Vendidas.");
+    void load();
+  };
+  const backToShop = async (p: ProductRow) => {
+    await supabase.from("products").update({ status: "disponivel", sold_at: null, sold_price: null, archived: false }).eq("id", p.id);
+    void load();
+  };
+  const setOrderStatus = async (id: string, status: string) => {
+    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    if (error) return void toast.error("Não foi possível atualizar o pedido.");
+    if (status === "pago") await supabase.from("products").update({ archived: true }).eq("status", "vendido").eq("archived", false);
+    void load();
+  };
+
+  if (allowed === null) return <p className="p-10 text-center text-muted-foreground">Carregando...</p>;
+  if (!allowed) return (
+    <div className="mx-auto max-w-md px-4 py-16 text-center">
+      <h1 className="font-display text-3xl">Área restrita</h1>
+      <p className="mt-2 text-muted-foreground">Este painel é só para a administração do bazar.</p>
+      <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Voltar ao início</Link>
+    </div>
+  );
+
+  const onSale = products.filter((p) => p.status !== "vendido");
+  const sold = products.filter((p) => p.status === "vendido");
+  const tabs: Array<[Tab, string]> = [["pecas", `Peças (${onSale.length})`], ["pedidos", `Pedidos (${orders.length})`], ["vendidas", `Vendidas (${sold.length})`], ["relatorios", "Relatórios"]];
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      <h1 className="font-display text-4xl">Painel do bazar</h1>
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+        {tabs.map(([k, l]) => (
+          <button key={k} onClick={() => { setTab(k); setEditing(null); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-wine text-primary-foreground" : "bg-card shadow-soft"}`}>{l}</button>
+        ))}
+      </div>
+
+      <div className="mt-6">
+        {tab === "pecas" && (editing ? (
+          <ProductForm product={editing === "new" ? null : editing} onDone={() => { setEditing(null); void load(); }} />
+        ) : (
+          <div className="space-y-3">
+            <button onClick={() => setEditing("new")} className="rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">+ Cadastrar peça</button>
+            {onSale.map((p) => (
+              <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-4 shadow-soft sm:flex">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{p.title}</p>
+                  <p className="text-xs text-muted-foreground">{catName(p.category)} · {p.tipo ?? "—"} · {p.tamanho ?? "Único"} · {formatPrice(p.price)}{p.status === "reservado" && " · Reservada"}</p>
+                </div>
+                <div className="col-span-2 flex flex-wrap gap-2">
+                  <button onClick={() => setEditing(p)} className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold">Editar</button>
+                  <button onClick={() => void markSold(p)} className="rounded-full bg-wine px-3 py-1.5 text-sm font-semibold text-primary-foreground">Marcar vendida</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+
+        {tab === "pedidos" && (
+          <div className="space-y-3">
+            {orders.length === 0 && <p className="text-muted-foreground">Nenhum pedido ainda.</p>}
+            {orders.map((o) => {
+              const a = o.address as Record<string, string> | null;
+              return (
+                <div key={o.id} className="rounded-2xl bg-card p-4 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">{people[o.user_id]?.nome || "Cliente"} · {people[o.user_id]?.telefone}</p>
+                    <select value={o.status} onChange={(e) => void setOrderStatus(o.id, e.target.value)} className="rounded-full border border-border bg-background px-3 py-1.5 text-sm">
+                      {Object.entries(ORDER_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                    </select>
+                  </div>
+                  <p className="mt-1 text-sm">{o.order_items.map((i) => i.title).join(", ")} — <b>{formatPrice(o.total)}</b></p>
+                  <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("pt-BR")} · {o.delivery_method === "retirada" ? `Retirada (${o.pickup_by})` : `Correios: ${a?.["rua"]}, ${a?.["numero"]} ${a?.["complemento"] ?? ""} — ${a?.["bairro"]}, ${a?.["cidade"]}/${a?.["uf"]} — CEP ${a?.["cep"]}`}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === "vendidas" && (
+          <div className="overflow-x-auto rounded-3xl bg-card p-4 shadow-soft">
+            {sold.length === 0 ? <p className="text-muted-foreground">Nenhuma peça vendida ainda.</p> : (
+              <table className="w-full min-w-[560px] text-sm">
+                <thead><tr className="text-left text-muted-foreground"><th className="py-2">Peça</th><th>Categoria</th><th>Tipo</th><th>Vendida em</th><th className="text-right">Preço de venda</th><th /></tr></thead>
+                <tbody>
+                  {sold.map((p) => (
+                    <tr key={p.id} className="border-t border-border">
+                      <td className="py-2 font-semibold">{p.title}</td><td>{catName(p.category)}</td><td>{p.tipo ?? "—"}</td>
+                      <td>{p.sold_at ? new Date(p.sold_at).toLocaleDateString("pt-BR") : "—"}</td>
+                      <td className="text-right font-bold text-wine">{formatPrice(p.sold_price ?? p.price)}</td>
+                      <td className="pl-3 text-right"><button onClick={() => void backToShop(p)} className="text-xs font-semibold underline">Voltar à vitrine</button></td>
+                    </tr>
+                  ))}
+                  <tr className="border-t-2 border-border font-bold"><td className="py-2" colSpan={4}>Total ({sold.length} peças)</td><td className="text-right text-wine">{formatPrice(sold.reduce((s, p) => s + Number(p.sold_price ?? p.price), 0))}</td><td /></tr>
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
+        {tab === "relatorios" && (
+          <SalesReport rows={sold.map((p) => ({ price: Number(p.sold_price ?? p.price), category: p.category, tipo: p.tipo, sold_at: p.sold_at ?? p.updated_at }))} />
+        )}
+      </div>
+    </div>
+  );
+}

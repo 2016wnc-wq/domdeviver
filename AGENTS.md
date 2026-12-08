@@ -30,8 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Products come from Shopify Storefront API (src/lib/shopify.ts); never mock products. Why: real checkout.
-- Product details (category, type, condition, measurements, flags) live in Shopify tags as `key:value` or flags (`novidade`, `destaque`, `provador`), parsed in src/lib/catalog.ts. Why: Storefront exposes tags without extra setup.
+- Products live in Lovable Cloud table public.products, managed in /admin; src/lib/shopify.ts (legacy name) maps rows to the ShopifyProduct shape with synthesized `key:value` tags parsed by src/lib/catalog.ts. Why: user wants to sell and manage pieces without Shopify while keeping existing pages.
+- Product photos are in the private bucket product-images (public buckets are blocked) and are shown via signed URLs from resolveImageUrls. Why: workspace policy.
+- Checkout calls the place_order RPC, which locks and reserves unique pieces; order status 'pago' marks them vendido via trigger, 'cancelado' releases them. Why: no piece is sold twice.
+- Admin access is the 'admin' role in public.user_roles checked with has_role() in RLS. Sales stats are in src/lib/orders.ts with tests in src/test/orders.test.ts.
 - Fitting-room math lives in src/lib/fit.ts with tests in src/test/fit.test.ts; the 3D scene (src/components/fitting/Mannequin3D.tsx) is lazy-loaded client-side only. Why: three.js can't SSR.
 - The base outfit meshes must always render under any garment. Why: mannequin is never shown undressed.
 - Customer accounts use Lovable Cloud auth (email/password + Google), not Shopify accounts; profile data (nome, telefone, cpf) in public.profiles filled by a signup trigger. Signed-in pages live under src/routes/_authenticated/. Why: user wants login without Shopify.

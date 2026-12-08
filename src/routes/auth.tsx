@@ -32,7 +32,9 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.senha });
       setBusy(false);
       if (error) return void toast.error("E-mail ou senha incorretos.");
-      void navigate({ to: "/conta" });
+      const next = sessionStorage.getItem("rca-after-login");
+      sessionStorage.removeItem("rca-after-login");
+      void navigate({ href: next && next.startsWith("/") ? next : "/conta" });
     } else {
       const { error } = await supabase.auth.signUp({
         email: f.email, password: f.senha,

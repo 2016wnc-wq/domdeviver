@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ExternalLink, Loader2, Trash2 } from "lucide-react";
+import { ArrowRight, Loader2, Trash2 } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
 import { BagIcon } from "./BagIcon";
 
 export function CartDrawer() {
   const [isOpen, setIsOpen] = useState(false);
-  const { items, isLoading, isSyncing, removeItem, getCheckoutUrl, syncCart } = useCartStore();
+  const navigate = useNavigate();
+  const { items, isLoading, isSyncing, removeItem, syncCart } = useCartStore();
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
   const totalPrice = items.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
 
@@ -17,11 +19,8 @@ export function CartDrawer() {
   }, [isOpen, syncCart]);
 
   const handleCheckout = () => {
-    const url = getCheckoutUrl();
-    if (url) {
-      window.open(url, "_blank");
-      setIsOpen(false);
-    }
+    setIsOpen(false);
+    void navigate({ to: "/checkout" });
   };
 
   return (
@@ -83,7 +82,7 @@ export function CartDrawer() {
                   <span className="text-xl font-bold text-wine">{formatPrice(totalPrice, items[0]?.price.currencyCode)}</span>
                 </div>
                 <Button onClick={handleCheckout} size="lg" className="w-full rounded-full" disabled={isLoading || isSyncing}>
-                  {isLoading || isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <><ExternalLink className="mr-2 h-4 w-4" />Finalizar compra</>}
+                  {isLoading || isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Finalizar compra<ArrowRight className="ml-2 h-4 w-4" /></>}
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">Pagamento seguro. Peças únicas são reservadas ao concluir o pedido.</p>
               </div>
