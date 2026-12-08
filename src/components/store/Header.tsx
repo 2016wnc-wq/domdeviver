@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, Search, UserRound } from "lucide-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Menu, Search, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/catalog";
-import { SHOPIFY_ACCOUNT_URL } from "@/lib/shopify";
 import logo from "@/assets/logo.jpg.asset.json";
 import { CartDrawer } from "./CartDrawer";
 
@@ -34,10 +33,16 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const isHome = useLocation({ select: (l) => l.pathname === "/" });
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 lg:px-8">
         <div className="flex items-center gap-1">
+          {!isHome && (
+            <Link to="/" className="rounded-full p-2 text-wine hover:bg-rose-soft" aria-label="Voltar ao início">
+              <ArrowLeft className="h-6 w-6" />
+            </Link>
+          )}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button className="rounded-full p-2 text-wine hover:bg-rose-soft lg:hidden" aria-label="Abrir menu">
@@ -74,9 +79,9 @@ export function Header() {
         </div>
         <div className="flex items-center justify-end gap-1">
           <div className="hidden w-56 md:block xl:w-64"><SearchBox /></div>
-          <a href={SHOPIFY_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" className="rounded-full p-2 text-wine hover:bg-rose-soft" aria-label="Minha conta">
+          <Link to="/conta" className="rounded-full p-2 text-wine hover:bg-rose-soft" aria-label="Minha conta">
             <UserRound className="h-6 w-6" />
-          </a>
+          </Link>
           <CartDrawer />
         </div>
       </div>

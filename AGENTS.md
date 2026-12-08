@@ -34,3 +34,4 @@ use the editor.
 - Product details (category, type, condition, measurements, flags) live in Shopify tags as `key:value` or flags (`novidade`, `destaque`, `provador`), parsed in src/lib/catalog.ts. Why: Storefront exposes tags without extra setup.
 - Fitting-room math lives in src/lib/fit.ts with tests in src/test/fit.test.ts; the 3D scene (src/components/fitting/Mannequin3D.tsx) is lazy-loaded client-side only. Why: three.js can't SSR.
 - The base outfit meshes must always render under any garment. Why: mannequin is never shown undressed.
+- Customer accounts use Lovable Cloud auth (email/password + Google), not Shopify accounts; profile data (nome, telefone, cpf) in public.profiles filled by a signup trigger. Signed-in pages live under src/routes/_authenticated/. Why: user wants login without Shopify.
