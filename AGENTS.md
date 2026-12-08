@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Products come from Shopify Storefront API (src/lib/shopify.ts); never mock products. Why: real checkout.
+- Product details (category, type, condition, measurements, flags) live in Shopify tags as `key:value` or flags (`novidade`, `destaque`, `provador`), parsed in src/lib/catalog.ts. Why: Storefront exposes tags without extra setup.
+- Fitting-room math lives in src/lib/fit.ts with tests in src/test/fit.test.ts; the 3D scene (src/components/fitting/Mannequin3D.tsx) is lazy-loaded client-side only. Why: three.js can't SSR.
+- The base outfit meshes must always render under any garment. Why: mannequin is never shown undressed.

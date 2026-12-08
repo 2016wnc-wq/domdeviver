@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Menu, Search, UserRound } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { CATEGORIES } from "@/lib/catalog";
+import { SHOPIFY_ACCOUNT_URL } from "@/lib/shopify";
+import logo from "@/assets/logo.jpg.asset.json";
+import { CartDrawer } from "./CartDrawer";
+
+function SearchBox({ onDone }: { onDone?: () => void }) {
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void navigate({ to: "/busca", search: { q: q.trim() } });
+        onDone?.();
+      }}
+      className="flex w-full items-center gap-2 rounded-full border border-border bg-card px-4 py-2 focus-within:ring-2 focus-within:ring-ring"
+    >
+      <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Buscar peças, marcas..."
+        aria-label="Buscar"
+        className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
+      />
+    </form>
+  );
+}
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 lg:px-8">
+        <div className="flex items-center gap-1">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button className="rounded-full p-2 text-wine hover:bg-rose-soft lg:hidden" aria-label="Abrir menu">
+                <Menu className="h-6 w-6" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="bg-background">
+              <SheetTitle className="font-script text-3xl text-wine">Categorias</SheetTitle>
+              <div className="mt-4"><SearchBox onDone={() => setOpen(false)} /></div>
+              <nav className="mt-6 flex flex-col gap-1">
+                {CATEGORIES.map((c) => (
+                  <Link key={c.slug} to="/categoria/$slug" params={{ slug: c.slug }} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-display text-lg hover:bg-rose-soft">
+                    {c.name}
+                  </Link>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
+          <Link to="/" className="flex items-center gap-2" aria-label="Reutilize com Amor — início">
+            <img src={logo.url} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-rose-soft" />
+            <span className="hidden font-script text-2xl font-bold leading-none text-wine sm:block">
+              Reutilize <span className="text-sky">com</span> <span className="text-rose">Amor</span>
+            </span>
+          </Link>
+        </div>
+        <div className="hidden justify-center lg:flex">
+          <nav className="flex items-center gap-6">
+            {CATEGORIES.map((c) => (
+              <Link key={c.slug} to="/categoria/$slug" params={{ slug: c.slug }} className="text-sm font-semibold tracking-wide text-foreground/80 transition-colors hover:text-wine" activeProps={{ className: "text-wine" }}>
+                {c.name}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="flex items-center justify-end gap-1">
+          <div className="hidden w-56 md:block xl:w-64"><SearchBox /></div>
+          <a href={SHOPIFY_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" className="rounded-full p-2 text-wine hover:bg-rose-soft" aria-label="Minha conta">
+            <UserRound className="h-6 w-6" />
+          </a>
+          <CartDrawer />
+        </div>
+      </div>
+    </header>
+  );
+}
