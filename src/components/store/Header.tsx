@@ -24,7 +24,7 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Buscar peças, marcas..."
+        placeholder="Buscar peças..."
         aria-label="Buscar"
         className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
       />

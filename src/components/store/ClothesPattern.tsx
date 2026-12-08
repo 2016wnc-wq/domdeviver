@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const S = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -43,11 +43,26 @@ function Strip({ offset }: { offset: number }) {
   );
 }
 
-/** Faixa ilustrada que desliza horizontalmente com suavidade. */
+/** Faixa ilustrada que só se move quando a pessoa rola a página. */
 export function ClothesPattern({ reverse = false, offset = 0, className }: { reverse?: boolean; offset?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const shift = (window.scrollY * 0.35) % 800;
+      el.style.transform = `translate3d(${reverse ? shift - 800 : -shift}px,0,0)`;
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  }, [reverse]);
   return (
     <div className={cn("overflow-hidden", className)} aria-hidden="true">
-      <div className={cn("flex w-max", reverse ? "animate-marquee-slow" : "animate-marquee")}>
+      <div ref={ref} className="flex w-max will-change-transform">
         <Strip offset={offset} />
         <Strip offset={offset} />
         <Strip offset={offset} />

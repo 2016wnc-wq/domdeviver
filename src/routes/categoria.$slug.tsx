@@ -3,24 +3,21 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { ProductGrid } from "@/components/store/ProductCard";
 import { ClothesPattern } from "@/components/store/ClothesPattern";
-import { availableOptions, CATEGORIES, filterProducts } from "@/lib/catalog";
+import { availableOptions, CATEGORIES, EXTRA_TIPOS, filterProducts } from "@/lib/catalog";
 import { productsQueryOptions } from "@/lib/shopify";
 import { cn } from "@/lib/utils";
 
-type Search = { tipo?: string; tam?: string; marca?: string; estado?: string; max?: number };
+type Search = { tipo?: string; tam?: string; estado?: string };
 
 export const Route = createFileRoute("/categoria/$slug")({
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     const str = (k: string) => (typeof s[k] === "string" && s[k] ? (s[k] as string) : undefined);
-    const tipo = str("tipo"), marca = str("marca"), estado = str("estado");
+    const tipo = str("tipo"), estado = str("estado");
     const tam = typeof s["tam"] === "number" ? String(s["tam"]) : str("tam");
     if (tipo) out.tipo = tipo;
     if (tam) out.tam = tam;
-    if (marca) out.marca = marca;
     if (estado) out.estado = estado;
-    const max = Number(s["max"]);
-    if (s["max"] !== undefined && !Number.isNaN(max)) out.max = max;
     return out;
   },
   loader: ({ context, params }) => {
@@ -64,9 +61,11 @@ function CategoryPage() {
   const opts = availableOptions(products, cat.slug);
   const tam = search.tam ? search.tam.split(",") : [];
   const filtered = filterProducts(products, { ...search, tam }, cat.slug);
-  // Só tamanhos oficiais da categoria que existem no catálogo.
-  const sizes = cat.sizes.filter((s) => opts.sizes.includes(s));
+  // Todos os tamanhos oficiais da categoria ficam sempre visíveis.
+  const sizes = cat.sizes;
   const isKids = cat.slug === "infantojuvenil";
+  const isAdult = cat.slug === "feminino" || cat.slug === "masculino";
+  const tipos = isAdult ? [...new Set([...opts.tipos, ...EXTRA_TIPOS])] : opts.tipos;
   const set = (patch: { [K in keyof Search]?: Search[K] | undefined }) =>
     navigate({
       to: ".",
@@ -92,9 +91,9 @@ function CategoryPage() {
       </section>
       <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
         <div className="space-y-4">
-          {!isKids && opts.tipos.length > 1 && (
+          {!isKids && (isAdult || tipos.length > 1) && (
             <FilterRow label="Tipo de peça">
-              {opts.tipos.map((t) => <Chip key={t} active={search.tipo === t} onClick={() => set({ tipo: search.tipo === t ? undefined : t })}>{t}</Chip>)}
+              {tipos.map((t) => <Chip key={t} active={search.tipo === t} onClick={() => set({ tipo: search.tipo === t ? undefined : t })}>{t}</Chip>)}
             </FilterRow>
           )}
           {sizes.length > 0 && (
@@ -102,19 +101,9 @@ function CategoryPage() {
               {sizes.map((s) => <Chip key={s} active={tam.includes(s)} onClick={() => toggleSize(s)}>{s}</Chip>)}
             </FilterRow>
           )}
-          {opts.marcas.length > 1 && (
-            <FilterRow label="Marca">
-              {opts.marcas.map((m) => <Chip key={m} active={search.marca === m} onClick={() => set({ marca: search.marca === m ? undefined : m })}>{m}</Chip>)}
-            </FilterRow>
-          )}
           {opts.estados.length > 1 && (
             <FilterRow label="Estado de conservação">
               {opts.estados.map((e) => <Chip key={e} active={search.estado === e} onClick={() => set({ estado: search.estado === e ? undefined : e })}>{e}</Chip>)}
-            </FilterRow>
-          )}
-          {opts.maxPrice > 0 && filtered.length + (search.max ? 1 : 0) > 1 && (
-            <FilterRow label="Preço até">
-              {[30, 50, 80].filter((v) => v < opts.maxPrice).map((v) => <Chip key={v} active={search.max === v} onClick={() => set({ max: search.max === v ? undefined : v })}>R$ {v}</Chip>)}
             </FilterRow>
           )}
           {hasFilters && (

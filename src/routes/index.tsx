@@ -81,7 +81,7 @@ function Index() {
                   params={{ slug: c.slug }}
                   className={cn("group relative flex h-40 flex-col justify-end overflow-hidden rounded-3xl p-4 shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift sm:h-52 sm:p-6", st.bg)}
                 >
-                  <ClothesIcon name={st.icon} className={cn("animate-floaty absolute right-3 top-3 h-16 w-16 sm:h-24 sm:w-24", st.tone)} />
+                  <ClothesIcon name={st.icon} className={cn("absolute right-3 top-3 h-16 w-16 sm:h-24 sm:w-24", st.tone)} />
                   <ClothesIcon name={st.icons[0]} className={cn("absolute right-20 top-10 h-8 w-8 opacity-40 sm:right-28", st.tone)} />
                   <ClothesIcon name={st.icons[1]} className={cn("absolute right-6 top-24 h-7 w-7 opacity-30 sm:top-32", st.tone)} />
                   <h3 className="relative font-display text-xl sm:text-2xl">{c.name}</h3>

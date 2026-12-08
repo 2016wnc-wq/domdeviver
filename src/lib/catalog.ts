@@ -14,6 +14,9 @@ export const CATEGORIES: Array<{
   { slug: "brinquedos", name: "Brinquedos", tagline: "Brincadeiras com nova história", sizes: [] },
 ];
 
+/** Tipos de peça sempre oferecidos no filtro de Feminino e Masculino. */
+export const EXTRA_TIPOS = ["Acessórios", "Sapatos"];
+
 export const MEASURE_LABELS: Record<string, string> = {
   busto: "Busto / Tórax",
   cintura: "Cintura",
@@ -74,9 +77,7 @@ export function getMeta(p: ShopifyProduct): ProductMeta {
 export interface CatalogFilters {
   tipo?: string;
   tam?: string[];
-  marca?: string;
   estado?: string;
-  max?: number;
   q?: string;
 }
 
@@ -88,9 +89,7 @@ export function filterProducts(products: ShopifyProduct[], f: CatalogFilters, ca
     if (category && m.category !== category) return false;
     if (f.tipo && m.tipo !== f.tipo) return false;
     if (f.tam && f.tam.length > 0 && (!m.size || !f.tam.includes(m.size))) return false;
-    if (f.marca && m.brand !== f.marca) return false;
     if (f.estado && m.estado !== f.estado) return false;
-    if (f.max !== undefined && parseFloat(p.node.priceRange.minVariantPrice.amount) > f.max) return false;
     if (q) {
       const hay = [p.node.title, p.node.description, m.tipo, m.brand, m.category].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
