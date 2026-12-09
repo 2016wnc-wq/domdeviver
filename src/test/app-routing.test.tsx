@@ -14,4 +14,13 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("serves the new-password page outside the signed-in area", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/reset-password");
+
+    expect(matches.some((m) => String(m.routeId).includes("reset-password"))).toBe(true);
+    expect(matches.some((m) => String(m.routeId).includes("_authenticated"))).toBe(false);
+  });
 });

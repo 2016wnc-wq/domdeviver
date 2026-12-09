@@ -45,7 +45,10 @@ function ResetPasswordPage() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: senha });
     setBusy(false);
-    if (error) return void toast.error("Não foi possível salvar a senha nova. Abra o link do e-mail de novo.");
+    if (error) {
+      const weak = error.message.toLowerCase().includes("weak") || "weak_password" in error;
+      return void toast.error(weak ? "Essa senha é fácil de adivinhar. Escolha uma mais forte." : "Não foi possível salvar a senha nova. Tente de novo ou peça um novo link.");
+    }
     setDone(true);
   };
 
