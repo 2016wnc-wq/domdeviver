@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Products live in Lovable Cloud table public.products, managed in /admin; src/lib/shopify.ts (legacy name) maps rows to the ShopifyProduct shape with synthesized `key:value` tags parsed by src/lib/catalog.ts. Why: user wants to sell and manage pieces without Shopify while keeping existing pages.
-- Product photos are in the private bucket product-images (public buckets are blocked) and are shown via signed URLs from resolveImageUrls. Why: workspace policy.
+- Product photos are in the private bucket product-images; only admins read it directly (resolveAdminImageUrls), visitors get signed URLs from the signProductImages server fn, limited to non-archived products. Why: no open bucket reads.
 - Checkout calls the place_order RPC, which locks and reserves unique pieces; order status 'pago' marks them vendido via trigger, 'cancelado' releases them. Why: no piece is sold twice.
 - Admin access is the 'admin' role in public.user_roles checked with has_role() in RLS. Sales stats are in src/lib/orders.ts with tests in src/test/orders.test.ts.
 - Fitting-room math lives in src/lib/fit.ts with tests in src/test/fit.test.ts; the 3D scene (src/components/fitting/Mannequin3D.tsx) is lazy-loaded client-side only. Why: three.js can't SSR.

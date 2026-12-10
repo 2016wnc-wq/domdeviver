@@ -2,6 +2,7 @@
 // foi mantido para não mudar as vitrines, filtros e página de produto.
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { signProductImages } from "@/lib/images.functions";
 
 export type ProductRow = Tables<"products">;
 
@@ -35,8 +36,17 @@ export interface ShopifyProduct {
 
 export const IMAGE_BUCKET = "product-images";
 
-/** Fotos enviadas pelo painel ficam guardadas por caminho; as antigas por URL completa. */
+/** Fotos da vitrine: links assinados pelo servidor, só de peças não arquivadas. */
 export async function resolveImageUrls(paths: string[]): Promise<Record<string, string>> {
+  const map: Record<string, string> = {};
+  for (const p of paths) if (/^https?:\/\//.test(p)) map[p] = p;
+  const stored = [...new Set(paths.filter((p) => !/^https?:\/\//.test(p)))];
+  if (stored.length) Object.assign(map, await signProductImages({ data: { paths: stored } }));
+  return map;
+}
+
+/** Painel: administradores assinam direto (inclui fotos recém-enviadas). */
+export async function resolveAdminImageUrls(paths: string[]): Promise<Record<string, string>> {
   const stored = [...new Set(paths.filter((p) => !/^https?:\/\//.test(p)))];
   const map: Record<string, string> = {};
   for (const p of paths) if (/^https?:\/\//.test(p)) map[p] = p;

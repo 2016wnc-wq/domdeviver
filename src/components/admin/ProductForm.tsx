@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, MEASURE_LABELS } from "@/lib/catalog";
-import { IMAGE_BUCKET, resolveImageUrls, type ProductRow } from "@/lib/shopify";
+import { IMAGE_BUCKET, resolveAdminImageUrls, type ProductRow } from "@/lib/shopify";
 
 const input = "mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-hidden focus:ring-2 focus:ring-ring";
 const PECAS = ["vestido", "blusa", "saia", "camisa", "camiseta", "bermuda", "calca", "moletom"];
@@ -25,7 +25,7 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
   const [busy, setBusy] = useState(false);
   const cat = CATEGORIES.find((c) => c.slug === f.category);
 
-  useEffect(() => { void resolveImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
+  useEffect(() => { void resolveAdminImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
 
   const upload = async (files: FileList | null) => {
     if (!files) return;
