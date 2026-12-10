@@ -10,7 +10,7 @@ import { ORDER_STATUS } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Painel — Reutilize com Amor" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Painel — Reutilize com Amor" }, { name: "description", content: "Administre peças, pedidos e relatórios do bazar Reutilize com Amor." }, { property: "og:title", content: "Painel — Reutilize com Amor" }, { property: "og:description", content: "Administre peças, pedidos e relatórios do bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 

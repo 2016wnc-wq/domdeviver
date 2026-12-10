@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Definir nova senha — Reutilize com Amor" }, { name: "description", content: "Defina uma senha nova para entrar no bazar Reutilize com Amor." }] }),
+  head: () => ({ meta: [{ title: "Definir nova senha — Reutilize com Amor" }, { name: "description", content: "Defina uma senha nova para entrar no bazar Reutilize com Amor." }, { property: "og:title", content: "Definir nova senha — Reutilize com Amor" }, { property: "og:description", content: "Defina uma senha nova para entrar no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ResetPasswordPage,
 });
 

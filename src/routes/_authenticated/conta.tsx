@@ -6,9 +6,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizePhone } from "@/lib/validation";
 
 export const Route = createFileRoute("/_authenticated/conta")({
-  head: () => ({ meta: [{ title: "Minha conta — Reutilize com Amor" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Minha conta — Reutilize com Amor" }, { name: "description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:title", content: "Minha conta — Reutilize com Amor" }, { property: "og:description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   validateSearch: (s: Record<string, unknown>): { pedido?: string } => (typeof s["pedido"] === "string" ? { pedido: s["pedido"] } : {}),
   component: ContaPage,
 });
@@ -45,9 +46,9 @@ function ContaPage() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const { error } = await supabase.from("profiles").upsert({ id: userId, ...form, updated_at: new Date().toISOString() });
+    const { error } = await supabase.from("profiles").upsert({ id: userId, ...form, telefone: normalizePhone(form.telefone), updated_at: new Date().toISOString() });
     setSaving(false);
-    if (error) toast.error("Não foi possível salvar agora.");
+    if (error) toast.error(error.code === "23505" ? "Este telefone já está vinculado a outra conta. Informe um telefone diferente." : "Não foi possível salvar agora.");
     else toast.success("Dados salvos com carinho!");
   };
 

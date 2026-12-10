@@ -4,11 +4,11 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Eye, EyeOff } from "lucide-react";
-import { isValidCpf, isValidPhone } from "@/lib/validation";
+import { isValidCpf, isValidPhone, normalizeEmail, normalizePhone, isDuplicateEmailSignup } from "@/lib/validation";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Entrar — Reutilize com Amor" }, { name: "description", content: "Entre ou crie sua conta no bazar Reutilize com Amor." }] }),
+  head: () => ({ meta: [{ title: "Entrar — Reutilize com Amor" }, { name: "description", content: "Entre ou crie sua conta no bazar Reutilize com Amor." }, { property: "og:title", content: "Entrar — Reutilize com Amor" }, { property: "og:description", content: "Entre ou crie sua conta no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuthPage,
 });
 
@@ -52,12 +52,12 @@ function AuthPage() {
       sessionStorage.removeItem("rca-after-login");
       void navigate({ href: next && next.startsWith("/") ? next : "/conta" });
     } else {
-      const { error } = await supabase.auth.signUp({
-        email: f.email, password: f.senha,
-        options: { emailRedirectTo: window.location.origin, data: { nome: f.nome, telefone: f.telefone, cpf: f.cpf } },
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizeEmail(f.email), password: f.senha,
+        options: { emailRedirectTo: window.location.origin, data: { nome: f.nome, telefone: normalizePhone(f.telefone), cpf: f.cpf } },
       });
       setBusy(false);
-      if (error) return void toast.error(error.message.includes("registered") ? "Este e-mail já tem cadastro." : "Não foi possível criar a conta. Confira os dados.");
+      if (error || isDuplicateEmailSignup(data.user)) return void toast.error("Não foi possível criar a conta. E-mail e telefone devem ser únicos. Confira os dados ou use Esqueci minha senha se já tiver cadastro.");
       setSent(true);
     }
   };

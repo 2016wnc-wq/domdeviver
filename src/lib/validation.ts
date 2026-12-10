@@ -12,7 +12,21 @@ export function isValidCpf(value: string): boolean {
 }
 
 /** Telefone brasileiro completo: DDD (2 dígitos) + 8 ou 9 dígitos. */
+export function normalizePhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  return (digits.length === 12 || digits.length === 13) && digits.startsWith("55") ? digits.slice(2) : digits;
+}
+
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+/** Auth oculta contas existentes retornando uma lista vazia de identidades. */
+export function isDuplicateEmailSignup(user: { identities?: unknown[] } | null): boolean {
+  return user?.identities?.length === 0;
+}
+
 export function isValidPhone(value: string): boolean {
-  const d = value.replace(/\D/g, "");
+  const d = normalizePhone(value);
   return /^[1-9]{2}9?\d{8}$/.test(d);
 }

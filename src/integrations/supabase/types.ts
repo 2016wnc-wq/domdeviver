@@ -252,6 +252,7 @@ export type Database = {
         Args: { _product_id: string; _token: string }
         Returns: string
       }
+      normalize_customer_phone: { Args: { value: string }; Returns: string }
       place_order: {
         Args: {
           _address: Json
