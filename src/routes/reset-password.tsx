@@ -14,6 +14,7 @@ function ResetPasswordPage() {
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
   const [done, setDone] = useState(false);
   const [senha, setSenha] = useState("");
   const [confirma, setConfirma] = useState("");
@@ -86,8 +87,9 @@ function ResetPasswordPage() {
       <h1 className="text-center font-display text-4xl">Definir nova senha</h1>
       <div className="mt-8 rounded-3xl bg-card p-6 shadow-soft">
         <form onSubmit={submit} className="space-y-3 text-sm font-semibold">
-          <label className="block">Senha nova<input required type="password" minLength={6} className={input} value={senha} onChange={(e) => setSenha(e.target.value)} /></label>
-          <label className="block">Confirmar senha<input required type="password" minLength={6} className={input} value={confirma} onChange={(e) => setConfirma(e.target.value)} /></label>
+          <label className="block">Senha nova<input required type={show ? "text" : "password"} minLength={6} className={input} value={senha} onChange={(e) => setSenha(e.target.value)} /></label>
+          <label className="block">Confirmar senha<input required type={show ? "text" : "password"} minLength={6} className={input} value={confirma} onChange={(e) => setConfirma(e.target.value)} /></label>
+          <label className="flex items-center gap-2 font-normal"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Mostrar senha</label>
           <button disabled={busy} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">
             {busy ? "Salvando..." : "Salvar senha nova"}
           </button>

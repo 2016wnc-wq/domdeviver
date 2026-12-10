@@ -101,11 +101,6 @@ function CategoryPage() {
               {sizes.map((s) => <Chip key={s} active={tam.includes(s)} onClick={() => toggleSize(s)}>{s}</Chip>)}
             </FilterRow>
           )}
-          {opts.estados.length > 1 && (
-            <FilterRow label="Estado de conservação">
-              {opts.estados.map((e) => <Chip key={e} active={search.estado === e} onClick={() => set({ estado: search.estado === e ? undefined : e })}>{e}</Chip>)}
-            </FilterRow>
-          )}
           {hasFilters && (
             <Link to="/categoria/$slug" params={{ slug }} search={{}} className="inline-flex items-center gap-1 text-sm font-semibold text-wine">
               <X className="h-4 w-4" /> Limpar filtros

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
 });
 
 const input = "mt-1 w-full rounded-xl border border-border bg-card px-4 py-2.5 font-normal outline-hidden focus:ring-2 focus:ring-ring";
-const PICKUP_ADDRESS = "Rua General Canabarro, 390 — Ap. 302";
+const PICKUP_AREAS = "Tijuca, Maracanã ou Praça da Bandeira";
 
 function CheckoutPage() {
   const navigate = useNavigate();
@@ -69,12 +69,12 @@ function CheckoutPage() {
         <div className="mt-6 space-y-4">
           <button onClick={() => setMethod("retirada")} className={`flex w-full items-start gap-3 rounded-3xl border-2 bg-card p-5 text-left shadow-soft ${method === "retirada" ? "border-wine" : "border-transparent"}`}>
             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-wine" />
-            <div><p className="font-semibold">Retirar no local</p><p className="text-sm text-muted-foreground">Sem custo de envio.</p></div>
+            <div><p className="font-semibold">Retirar em local combinado</p><p className="text-sm text-muted-foreground">Sem custo de envio.</p></div>
           </button>
           {method === "retirada" && (
             <div className="rounded-3xl bg-rose-soft/50 p-5">
-              <p className="text-sm font-semibold">Endereço de retirada</p>
-              <p className="mt-1">{PICKUP_ADDRESS}</p>
+              <p className="text-sm font-semibold">Bairros para retirada</p>
+              <p className="mt-1">{PICKUP_AREAS} — combinamos o ponto exato com você.</p>
               <p className="mt-4 text-sm font-semibold">Quem vai retirar?</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {(["Eu mesmo(a)", "Motorista de aplicativo"] as const).map((o) => (
@@ -117,7 +117,7 @@ function CheckoutPage() {
           <div className="rounded-3xl bg-card p-5 text-sm shadow-soft">
             <p className="font-semibold">Recebimento</p>
             {method === "retirada" ? (
-              <p className="mt-1">Retirada em {PICKUP_ADDRESS} — {pickupBy}</p>
+              <p className="mt-1">Retirada em local combinado ({PICKUP_AREAS}) — {pickupBy}</p>
             ) : (
               <>
                 <p className="mt-1">Correios: {addr.rua}, {addr.numero} {addr.complemento} — {addr.bairro}, {addr.cidade}/{addr.uf} — CEP {addr.cep}</p>

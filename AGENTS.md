@@ -37,3 +37,5 @@ use the editor.
 - Fitting-room math lives in src/lib/fit.ts with tests in src/test/fit.test.ts; the 3D scene (src/components/fitting/Mannequin3D.tsx) is lazy-loaded client-side only. Why: three.js can't SSR.
 - The base outfit meshes must always render under any garment. Why: mannequin is never shown undressed.
 - Customer accounts use Lovable Cloud auth (email/password + Google), not Shopify accounts; profile data (nome, telefone, cpf) in public.profiles filled by a signup trigger. Signed-in pages live under src/routes/_authenticated/. Why: user wants login without Shopify.
+- Cart holds: public.cart_holds keyed by an anonymous localStorage token (src/lib/cartHold.ts); hold_product/release_hold/held_product_ids RPCs, 30-min expiry, cleared when a product leaves 'disponivel'. Why: a piece in someone's bag is hidden from the shop.
+- Profile nome/telefone/cpf are locked once set by trigger lock_profile_identity; CPF/phone validators in src/lib/validation.ts (tests in src/test/validation.test.ts).

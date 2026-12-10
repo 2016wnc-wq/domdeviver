@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      cart_holds: {
+        Row: {
+          expires_at: string
+          product_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          product_id: string
+          token: string
+        }
+        Update: {
+          expires_at?: string
+          product_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_holds_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           id: string
@@ -220,6 +247,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      held_product_ids: { Args: { _token: string }; Returns: string[] }
+      hold_product: {
+        Args: { _product_id: string; _token: string }
+        Returns: string
+      }
       place_order: {
         Args: {
           _address: Json
@@ -228,6 +260,10 @@ export type Database = {
           _product_ids: string[]
         }
         Returns: string
+      }
+      release_hold: {
+        Args: { _product_id: string; _token: string }
+        Returns: undefined
       }
     }
     Enums: {

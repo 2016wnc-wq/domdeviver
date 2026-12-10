@@ -9,6 +9,7 @@ export function useCartSync() {
       if (document.visibilityState === "visible") void syncCart();
     };
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    const timer = window.setInterval(() => void syncCart(), 30_000);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.clearInterval(timer); };
   }, [syncCart]);
 }

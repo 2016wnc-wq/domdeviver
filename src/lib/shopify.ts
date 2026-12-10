@@ -95,8 +95,16 @@ export async function fetchProducts(): Promise<ShopifyProduct[]> {
     .from("products").select("*").eq("archived", false).neq("status", "vendido")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  const urls = await resolveImageUrls((data ?? []).flatMap((r) => r.images));
-  return (data ?? []).map((r) => rowToProduct(r, urls));
+  // Peças na sacola de outra pessoa ficam fora da vitrine por até 30 minutos.
+  let held = new Set<string>();
+  if (typeof window !== "undefined") {
+    const { holdToken } = await import("@/lib/cartHold");
+    const { data: h } = await supabase.rpc("held_product_ids", { _token: holdToken() });
+    held = new Set((h ?? []) as string[]);
+  }
+  const rows = (data ?? []).filter((r) => !held.has(r.id));
+  const urls = await resolveImageUrls(rows.flatMap((r) => r.images));
+  return rows.map((r) => rowToProduct(r, urls));
 }
 
 export async function fetchProduct(handle: string): Promise<ShopifyProduct | null> {

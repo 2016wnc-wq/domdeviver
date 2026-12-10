@@ -3,6 +3,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { Eye, EyeOff } from "lucide-react";
+import { isValidCpf, isValidPhone } from "@/lib/validation";
+import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Entrar — Reutilize com Amor" }, { name: "description", content: "Entre ou crie sua conta no bazar Reutilize com Amor." }] }),
@@ -17,6 +20,10 @@ function GoogleLogo() {
   );
 }
 
+function Req({ error }: { error: boolean }) {
+  return error ? <span className="ml-1 text-red-600" aria-label="campo com erro">*</span> : null;
+}
+
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"entrar" | "cadastro" | "recuperar">("entrar");
@@ -24,10 +31,18 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [recuperarSent, setRecuperarSent] = useState(false);
+  const [showPass, setShowPass] = useState(false);
+  const [errs, setErrs] = useState({ telefone: false, cpf: false });
+  const [popup, setPopup] = useState(false);
   const up = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "cadastro") {
+      const next = { telefone: !isValidPhone(f.telefone), cpf: !isValidCpf(f.cpf) };
+      setErrs(next);
+      if (next.telefone || next.cpf) return void setPopup(true);
+    }
     setBusy(true);
     if (mode === "entrar") {
       const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.senha });
@@ -86,6 +101,15 @@ function AuthPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
+      <AlertDialog open={popup} onOpenChange={setPopup}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Atenção</AlertDialogTitle>
+            <AlertDialogDescription>Favor corrigir os campos indicados</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogAction>Ok</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <h1 className="text-center font-display text-4xl">
         {mode === "entrar" ? "Entrar" : mode === "cadastro" ? "Criar conta" : "Recuperar senha"}
       </h1>
@@ -112,11 +136,18 @@ function AuthPage() {
           <form onSubmit={submit} className="space-y-3 text-sm font-semibold">
             {mode === "cadastro" && (<>
               <label className="block">Nome completo<input required className={input} value={f.nome} onChange={up("nome")} /></label>
-              <label className="block">Telefone<input required type="tel" className={input} value={f.telefone} onChange={up("telefone")} /></label>
-              <label className="block">CPF<input required inputMode="numeric" className={input} value={f.cpf} onChange={up("cpf")} /></label>
+              <label className="block">Telefone (DDD + número)<Req error={errs.telefone} /><input required type="tel" placeholder="(21) 99999-9999" aria-invalid={errs.telefone} className={`${input} ${errs.telefone ? "border-red-600" : ""}`} value={f.telefone} onChange={up("telefone")} /></label>
+              <label className="block">CPF<Req error={errs.cpf} /><input required inputMode="numeric" aria-invalid={errs.cpf} className={`${input} ${errs.cpf ? "border-red-600" : ""}`} value={f.cpf} onChange={up("cpf")} /></label>
             </>)}
             <label className="block">E-mail<input required type="email" className={input} value={f.email} onChange={up("email")} /></label>
-            <label className="block">Senha<input required type="password" minLength={6} className={input} value={f.senha} onChange={up("senha")} /></label>
+            <label className="block">Senha
+              <span className="relative block">
+                <input required type={showPass ? "text" : "password"} minLength={6} className={`${input} pr-12`} value={f.senha} onChange={up("senha")} />
+                <button type="button" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? "Esconder senha" : "Mostrar senha"} className="absolute right-3 top-1/2 mt-0.5 -translate-y-1/2 p-1 text-muted-foreground">
+                  {showPass ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </span>
+            </label>
             <button disabled={busy} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">
               {busy ? "Aguarde..." : mode === "entrar" ? "Entrar" : "Criar conta"}
             </button>

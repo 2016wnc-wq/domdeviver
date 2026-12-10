@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { supabase } from "@/integrations/supabase/client";
 import type { ShopifyProduct } from "@/lib/shopify";
+import { holdToken, isExpired } from "@/lib/cartHold";
 
 export interface CartItem {
   product: ShopifyProduct;
@@ -10,6 +11,8 @@ export interface CartItem {
   price: { amount: string; currencyCode: string };
   quantity: number;
   selectedOptions: Array<{ name: string; value: string }>;
+  /** Fim da reserva de 30 minutos. */
+  expiresAt?: string;
 }
 
 interface CartStore {
@@ -32,14 +35,20 @@ export const useCartStore = create<CartStore>()(
       addItem: async (item) => {
         if (!useCartStore.persist?.hasHydrated()) await useCartStore.persist?.rehydrate();
         if (get().items.some((i) => i.variantId === item.variantId)) return;
-        set({ items: [...get().items, { ...item, quantity: 1 }] }); // peça única
+        const { data, error } = await supabase.rpc("hold_product", { _product_id: item.variantId, _token: holdToken() });
+        if (error) throw new Error("Esta peça acabou de ir para a sacola de outra pessoa.");
+        set({ items: [...get().items, { ...item, quantity: 1, expiresAt: data as string }] }); // peça única
       },
       removeItem: async (variantId) => {
         set({ items: get().items.filter((i) => i.variantId !== variantId) });
+        await supabase.rpc("release_hold", { _product_id: variantId, _token: holdToken() });
       },
       clearCart: () => set({ items: [] }),
       syncCart: async () => {
-        const { items, isSyncing } = get();
+        const { isSyncing } = get();
+        const fresh = get().items.filter((i) => !isExpired(i.expiresAt));
+        if (fresh.length !== get().items.length) set({ items: fresh });
+        const items = fresh;
         if (!items.length || isSyncing) return;
         set({ isSyncing: true });
         try {

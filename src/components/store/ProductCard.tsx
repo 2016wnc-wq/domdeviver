@@ -15,6 +15,7 @@ export function useAddToCart(product: ShopifyProduct) {
   const available = !!variant?.availableForSale;
   const add = async () => {
     if (!variant) return;
+    try {
     await addItem({
       product,
       variantId: variant.id,
@@ -23,7 +24,10 @@ export function useAddToCart(product: ShopifyProduct) {
       quantity: 1,
       selectedOptions: variant.selectedOptions,
     });
-    toast.success("Peça na sacola!", { description: product.node.title, position: "top-center" });
+    } catch (e) {
+      return void toast.error(e instanceof Error ? e.message : "Não foi possível adicionar.", { position: "top-center" });
+    }
+    toast.success("Peça na sacola!", { description: "Efetivar a compra em até 30 minutos. Caso contrário, a mercadoria retornará para a vitrine", position: "top-center", duration: 7000 });
   };
   return { add, isLoading, inCart, available };
 }

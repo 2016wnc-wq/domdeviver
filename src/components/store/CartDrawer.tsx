@@ -27,7 +27,7 @@ export function CartDrawer() {
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="relative text-wine hover:bg-rose-soft" aria-label="Abrir sacola">
-          <BagIcon className="h-6 w-6" />
+          <BagIcon className="h-8 w-8" />
           {totalItems > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose text-[11px] font-bold text-primary-foreground">
               {totalItems}
