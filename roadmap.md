@@ -2,3 +2,7 @@
 - [x] Mostrar mãozinha em links e botões habilitados.
 - [x] Garantir e-mail e telefone únicos no cadastro e preenchimento da conta.
 - [x] Testar as regras e conferir o site.
+
+# Avisos de novos pedidos
+- [ ] Enviar um e-mail às duas administradoras após um novo pedido confirmado no site. Bloqueado: configurar um domínio próprio para envio de e-mails; nenhum está configurado.
+- [ ] Testar o envio sem duplicação e sem impedir a criação do pedido caso o aviso falhe. Depende da configuração do domínio de envio.
