@@ -43,6 +43,13 @@
       "when": 1796754605309,
       "tag": "0005_grant_second_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796933783237,
+      "tag": "0006_harden_admin_self_dealing",
+      "breakpoints": true
     }
   ]
 }
