@@ -3,10 +3,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { formatPrice } from "@/lib/shopify";
 import { ORDER_STATUS } from "@/lib/orders";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { normalizePhone } from "@/lib/validation";
 
 export const Route = createFileRoute("/_authenticated/conta")({
   head: () => ({ meta: [{ title: "Minha conta — Reutilize com Amor" }, { name: "description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:title", content: "Minha conta — Reutilize com Amor" }, { property: "og:description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -20,10 +18,8 @@ function ContaPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
-  const [userId, setUserId] = useState("");
   const [form, setForm] = useState({ nome: "", telefone: "", cpf: "" });
   const [locked, setLocked] = useState({ nome: false, telefone: false, cpf: false });
-  const [saving, setSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [orders, setOrders] = useState<Array<{ id: string; status: string; total: number; created_at: string; delivery_method: string; order_items: Array<{ title: string }> }>>([]);
   const { pedido } = Route.useSearch();
@@ -33,7 +29,6 @@ function ContaPage() {
       const { data } = await supabase.auth.getUser();
       if (!data.user) return;
       setEmail(data.user.email ?? "");
-      setUserId(data.user.id);
       const { data: p } = await supabase.from("profiles").select("nome, telefone, cpf").eq("id", data.user.id).maybeSingle();
       if (p) { setForm({ nome: p.nome, telefone: p.telefone, cpf: p.cpf }); setLocked({ nome: !!p.nome, telefone: !!p.telefone, cpf: !!p.cpf }); }
       const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).eq("role", "admin");
@@ -42,15 +37,6 @@ function ContaPage() {
       setOrders(o ?? []);
     })();
   }, []);
-
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    const { error } = await supabase.from("profiles").upsert({ id: userId, ...form, telefone: normalizePhone(form.telefone), updated_at: new Date().toISOString() });
-    setSaving(false);
-    if (error) toast.error(error.code === "23505" ? "Este telefone já está vinculado a outra conta. Informe um telefone diferente." : "Não foi possível salvar agora.");
-    else toast.success("Dados salvos com carinho!");
-  };
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -77,11 +63,10 @@ function ContaPage() {
           ))}
         </section>
       )}
-      <form onSubmit={save} className="mt-8 space-y-4 rounded-3xl bg-card p-6 shadow-soft">
+      <form onSubmit={(e) => e.preventDefault()} className="mt-8 space-y-4 rounded-3xl bg-card p-6 shadow-soft">
         <label className="block text-sm font-semibold">Nome completo<input className={input} value={form.nome} disabled={!!locked.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} /></label>
         <label className="block text-sm font-semibold">Telefone<input className={input} value={form.telefone} disabled={!!locked.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} /></label>
         <label className="block text-sm font-semibold">CPF<input className={input} value={form.cpf} disabled={!!locked.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} /></label>
-        <button disabled={saving || (locked.nome && locked.telefone && locked.cpf)} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">{saving ? "Salvando..." : "Salvar dados"}</button>
         <p className="text-xs text-muted-foreground">Nome, telefone e CPF informados no cadastro não podem ser alterados.</p>
       </form>
       <button onClick={signOut} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-wine"><LogOut className="h-4 w-4" /> Sair da conta</button>

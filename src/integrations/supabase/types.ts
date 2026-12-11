@@ -88,6 +88,7 @@ export type Database = {
           delivery_method: string
           id: string
           pickup_by: string | null
+          shipping: number
           status: string
           total: number
           user_id: string
@@ -99,6 +100,7 @@ export type Database = {
           delivery_method: string
           id?: string
           pickup_by?: string | null
+          shipping?: number
           status?: string
           total?: number
           user_id: string
@@ -109,6 +111,7 @@ export type Database = {
           delivery_method?: string
           id?: string
           pickup_by?: string | null
+          shipping?: number
           status?: string
           total?: number
           user_id?: string
@@ -266,6 +269,7 @@ export type Database = {
         Args: { _product_id: string; _token: string }
         Returns: undefined
       }
+      shipping_quote: { Args: { _cep: string }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Menu, Search, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -31,7 +32,23 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
   );
 }
 
+function useUserFirstName() {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    const load = async (uid: string | undefined) => {
+      if (!uid) return setName(null);
+      const { data } = await supabase.from("profiles").select("nome").eq("id", uid).maybeSingle();
+      setName(data?.nome?.trim().split(/\s+/)[0] || "Minha conta");
+    };
+    void supabase.auth.getSession().then(({ data }) => load(data.session?.user.id));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => { setTimeout(() => void load(session?.user.id), 0); });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return name;
+}
+
 export function Header() {
+  const userName = useUserFirstName();
   const [open, setOpen] = useState(false);
   const isHome = useLocation({ select: (l) => l.pathname === "/" });
   return (
@@ -79,8 +96,9 @@ export function Header() {
         </div>
         <div className="flex items-center justify-end gap-1">
           <div className="hidden w-56 md:block xl:w-64"><SearchBox /></div>
-          <Link to="/conta" className="rounded-full p-2 text-wine hover:bg-rose-soft" aria-label="Minha conta">
+          <Link to="/conta" className="flex flex-col items-center rounded-2xl px-2 py-1 text-wine hover:bg-rose-soft" aria-label={userName ? `Minha conta — ${userName}` : "Minha conta"}>
             <UserRound className="h-6 w-6" />
+            {userName && <span className="max-w-20 truncate text-[11px] font-semibold leading-tight">{userName}</span>}
           </Link>
           <CartDrawer />
         </div>

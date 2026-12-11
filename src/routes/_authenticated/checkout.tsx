@@ -24,12 +24,25 @@ function CheckoutPage() {
   const [pickupBy, setPickupBy] = useState<"Eu mesmo(a)" | "Motorista de aplicativo">("Eu mesmo(a)");
   const [addr, setAddr] = useState({ cep: "", rua: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "" });
   const [busy, setBusy] = useState(false);
+  const [frete, setFrete] = useState<{ cep: string; valor: number } | null>(null);
+  const [quoting, setQuoting] = useState(false);
   const total = items.reduce((s, i) => s + parseFloat(i.price.amount), 0);
 
   useEffect(() => { void syncCart(); }, [syncCart]);
 
   const addrOk = addr.cep && addr.rua && addr.numero && addr.bairro && addr.cidade && addr.uf;
-  const canReview = method === "retirada" || (method === "correios" && !!addrOk);
+  const cepDigits = addr.cep.replace(/\D/g, "");
+  const freteOk = frete !== null && frete.cep === cepDigits;
+  const shipping = method === "correios" && frete && freteOk ? frete.valor : 0;
+  const canReview = method === "retirada" || (method === "correios" && !!addrOk && freteOk);
+  const quote = async () => {
+    if (cepDigits.length !== 8) return void toast.error("Informe um CEP válido com 8 números.");
+    setQuoting(true);
+    const { data, error } = await supabase.rpc("shipping_quote", { _cep: cepDigits });
+    setQuoting(false);
+    if (error) return void toast.error("Não foi possível consultar o frete agora.");
+    setFrete({ cep: cepDigits, valor: Number(data) });
+  };
 
   const place = async () => {
     setBusy(true);
@@ -69,7 +82,7 @@ function CheckoutPage() {
         <div className="mt-6 space-y-4">
           <button onClick={() => setMethod("retirada")} className={`flex w-full items-start gap-3 rounded-3xl border-2 bg-card p-5 text-left shadow-soft ${method === "retirada" ? "border-wine" : "border-transparent"}`}>
             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-wine" />
-            <div><p className="font-semibold">Retirar em local combinado</p><p className="text-sm text-muted-foreground">Sem custo de envio.</p></div>
+            <div><p className="font-semibold">Retirar em local combinado</p></div>
           </button>
           {method === "retirada" && (
             <div className="rounded-3xl bg-rose-soft/50 p-5">
@@ -96,6 +109,10 @@ function CheckoutPage() {
               <label className="col-span-2 text-sm font-semibold">Bairro<input className={input} value={addr.bairro} onChange={(e) => setAddr({ ...addr, bairro: e.target.value })} /></label>
               <label className="text-sm font-semibold">Cidade<input className={input} value={addr.cidade} onChange={(e) => setAddr({ ...addr, cidade: e.target.value })} /></label>
               <label className="text-sm font-semibold">UF<input className={input} maxLength={2} value={addr.uf} onChange={(e) => setAddr({ ...addr, uf: e.target.value.toUpperCase() })} /></label>
+              <div className="col-span-2 flex flex-wrap items-center gap-3 border-t border-border pt-3">
+                <button type="button" onClick={quote} disabled={quoting} className="rounded-full border-2 border-wine px-5 py-2 text-sm font-semibold text-wine disabled:opacity-60">{quoting ? "Consultando..." : "Consultar frete"}</button>
+                {frete && freteOk ? <p className="text-sm">Frete pelos Correios: <strong className="text-wine">{formatPrice(frete.valor)}</strong></p> : <p className="text-xs text-muted-foreground">Consulte o frete para continuar.</p>}
+              </div>
             </div>
           )}
           <button disabled={!canReview} onClick={() => setStep(2)} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-50">Revisar pedido</button>
@@ -112,7 +129,9 @@ function CheckoutPage() {
                 <p className="font-bold text-wine">{formatPrice(i.price.amount)}</p>
               </div>
             ))}
-            <div className="flex justify-between border-t border-border pt-3 text-lg font-bold"><span>Total das peças</span><span className="text-wine">{formatPrice(total)}</span></div>
+            <div className="flex justify-between border-t border-border pt-3"><span>Total das peças</span><span>{formatPrice(total)}</span></div>
+            {method === "correios" && <div className="flex justify-between"><span>Frete (Correios)</span><span>{formatPrice(shipping)}</span></div>}
+            <div className="flex justify-between border-t border-border pt-3 text-lg font-bold"><span>Total a pagar</span><span className="text-wine">{formatPrice(total + shipping)}</span></div>
           </div>
           <div className="rounded-3xl bg-card p-5 text-sm shadow-soft">
             <p className="font-semibold">Recebimento</p>

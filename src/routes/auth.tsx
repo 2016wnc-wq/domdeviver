@@ -50,7 +50,7 @@ function AuthPage() {
       if (error) return void toast.error("E-mail ou senha incorretos.");
       const next = sessionStorage.getItem("rca-after-login");
       sessionStorage.removeItem("rca-after-login");
-      void navigate({ href: next && next.startsWith("/") ? next : "/conta" });
+      void navigate({ href: next && next.startsWith("/") ? next : "/" });
     } else {
       const { data, error } = await supabase.auth.signUp({
         email: normalizeEmail(f.email), password: f.senha,
@@ -77,7 +77,7 @@ function AuthPage() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (r.error) return void toast.error("Não foi possível entrar com o Google.");
     if (r.redirected) return;
-    void navigate({ to: "/conta" });
+    void navigate({ to: "/" });
   };
 
   if (sent) return (

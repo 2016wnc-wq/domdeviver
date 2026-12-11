@@ -71,6 +71,13 @@
       "when": 1796942535878,
       "tag": "0009_unique_customer_phone",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796959547443,
+      "tag": "0010_shipping_quote",
+      "breakpoints": true
     }
   ]
 }
