@@ -134,6 +134,13 @@
       "when": 1797278162580,
       "tag": "0018_product_costs_and_hold_login",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797279084551,
+      "tag": "0019_sold_on_delivery",
+      "breakpoints": true
     }
   ]
 }

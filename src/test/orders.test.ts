@@ -67,7 +67,28 @@ describe("isCancelledOrder", () => {
   });
 });
 
-import { customerRanking, financialOverview, inventoryOverview, profitOverview, statusOverview } from "@/lib/orders";
+import { customerRanking, financialOverview, inventoryOverview, isDeliveredOrder, isInProgressOrder, profitOverview, statusOverview } from "@/lib/orders";
+
+describe("pedido em andamento e item vendido", () => {
+  it("considera em andamento só os três status antes da entrega", () => {
+    expect(isInProgressOrder("aguardando_pagamento")).toBe(true);
+    expect(isInProgressOrder("pagamento_confirmado")).toBe(true);
+    expect(isInProgressOrder("local_entrega_combinado")).toBe(true);
+  });
+
+  it("tira do andamento o pedido entregue e os cancelados", () => {
+    expect(isInProgressOrder("entrega_realizada")).toBe(false);
+    expect(isInProgressOrder("cancelado_cliente")).toBe(false);
+    expect(isInProgressOrder("cancelado_falta_pagamento")).toBe(false);
+  });
+
+  it("só conta como vendido o pedido com entrega realizada", () => {
+    expect(isDeliveredOrder("entrega_realizada")).toBe(true);
+    expect(isDeliveredOrder("pagamento_confirmado")).toBe(false);
+    expect(isDeliveredOrder("local_entrega_combinado")).toBe(false);
+    expect(isDeliveredOrder("aguardando_pagamento")).toBe(false);
+  });
+});
 
 describe("relatórios", () => {
   it("lucro é venda menos compra e ignora peças sem valor de compra", () => {

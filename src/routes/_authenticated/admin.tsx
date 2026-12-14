@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Reports } from "@/components/admin/Reports";
 import { CATEGORIES } from "@/lib/catalog";
-import { ORDER_STATUS, isCancelledOrder } from "@/lib/orders";
+import { ORDER_STATUS, isInProgressOrder, isCancelledOrder } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
 import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
 
@@ -116,7 +116,6 @@ function AdminPage() {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
     if (error) return void toast.error("Não foi possível atualizar o pedido.");
     toast.success("Status atualizado e registrado no histórico.");
-    if (status === "pagamento_confirmado") await supabase.from("products").update({ archived: true }).eq("status", "vendido").eq("archived", false);
     void load();
   };
 
@@ -147,7 +146,7 @@ function AdminPage() {
 
   const onSale = products.filter((p) => p.status !== "vendido");
   const sold = products.filter((p) => p.status === "vendido");
-  const activeOrders = orders.filter((o) => !isCancelledOrder(o.status));
+  const activeOrders = orders.filter((o) => isInProgressOrder(o.status));
   const cancelledOrders = orders.filter((o) => isCancelledOrder(o.status));
   const tabs: Array<[Tab, string]> = [["pecas", `Anúncios ativos (${onSale.length})`], ["sacolas", `Itens sacolas de Clientes (${holds.length})`], ["pedidos", `Pedidos em andamento (${activeOrders.length})`], ["vendidas", `Pedidos finalizados e entregues (${sold.length})`], ["relatorios", "Relatório"], ["retirada", "Configuração de entrega"], ["cancelados", `Cancelados (${cancelledOrders.length})`]];
 

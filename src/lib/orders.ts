@@ -16,6 +16,19 @@ export function isCancelledOrder(status: string): boolean {
   return (CANCELLED_ORDER_STATUSES as readonly string[]).includes(status);
 }
 
+/** Status that keep a order open: waiting for payment, paid, or delivery place agreed. */
+export const IN_PROGRESS_ORDER_STATUSES = ["aguardando_pagamento", "pagamento_confirmado", "local_entrega_combinado"] as const;
+
+/** Pedido em andamento: ainda falta pagar, confirmar o pagamento ou combinar/realizar a entrega. */
+export function isInProgressOrder(status: string): boolean {
+  return (IN_PROGRESS_ORDER_STATUSES as readonly string[]).includes(status);
+}
+
+/** Só conta como item vendido o pedido com a entrega realizada. */
+export function isDeliveredOrder(status: string): boolean {
+  return status === "entrega_realizada";
+}
+
 export interface SoldRow { price: number; category: string; tipo: string | null; sold_at: string }
 
 /** Agrupa vendas para o painel: total por categoria, por tipo e por mês. */

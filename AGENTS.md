@@ -34,7 +34,7 @@ use the editor.
 - Product photos are in the private bucket product-images; only admins read it directly (resolveAdminImageUrls), visitors get signed URLs from the signProductImages server fn, limited to non-archived products. Why: no open bucket reads.
 - Use ProductImage for product photos on every shopping surface, and require a completed photo upload before ProductForm saves. Why: failures must show an honest unavailable state rather than broken images or blank listings.
 - Seed catalog useSuspenseQuery from route loader initialData; lists use initialDataUpdatedAt: 0 to refresh cart-hold visibility after hydration. Why: signed URLs match on first render while browser-specific reservations still refresh.
-- Checkout calls the place_order RPC, which locks and reserves unique pieces; order status 'pago' marks them vendido via trigger, 'cancelado' releases them. Why: no piece is sold twice.
+- Checkout calls the place_order RPC, which locks and reserves unique pieces; order status 'entrega_realizada' marks them vendido via trigger, and moving back from that status or cancelling releases them. Why: no piece is sold twice.
 - Admin access is the 'admin' role in public.user_roles checked with has_role() in RLS. Sales stats are in src/lib/orders.ts with tests in src/test/orders.test.ts.
 - Fitting-room math lives in src/lib/fit.ts with tests in src/test/fit.test.ts; the 3D scene (src/components/fitting/Mannequin3D.tsx) is lazy-loaded client-side only. Why: three.js can't SSR.
 - The base outfit meshes must always render under any garment. Why: mannequin is never shown undressed.
