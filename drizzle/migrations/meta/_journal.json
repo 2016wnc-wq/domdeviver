@@ -141,6 +141,13 @@
       "when": 1797279084551,
       "tag": "0019_sold_on_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797290344501,
+      "tag": "0020_store_whatsapp",
+      "breakpoints": true
     }
   ]
 }

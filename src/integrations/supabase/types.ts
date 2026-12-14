@@ -305,6 +305,7 @@ export type Database = {
           pix_holder: string
           pix_key: string
           updated_at: string
+          whatsapp: string
         }
         ComputedFields: never
         Insert: {
@@ -313,6 +314,7 @@ export type Database = {
           pix_holder?: string
           pix_key?: string
           updated_at?: string
+          whatsapp?: string
         }
         Update: {
           id?: number
@@ -320,6 +322,7 @@ export type Database = {
           pix_holder?: string
           pix_key?: string
           updated_at?: string
+          whatsapp?: string
         }
         Relationships: []
       }

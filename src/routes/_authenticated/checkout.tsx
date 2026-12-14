@@ -7,7 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
 import { ProductImage } from "@/components/store/ProductImage";
-import { PixInfo } from "@/components/store/PixInfo";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   head: () => ({ meta: [{ title: "Finalizar compra — Reutilize com Amor" }, { name: "description", content: "Revise seu pedido e escolha como receber suas peças do bazar Reutilize com Amor." }, { property: "og:title", content: "Finalizar compra — Reutilize com Amor" }, { property: "og:description", content: "Revise seu pedido e escolha como receber suas peças do bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -104,8 +103,7 @@ function CheckoutPage() {
             <p className="font-semibold">Recebimento</p>
             <p className="mt-1">Retirada em local combinado ({PICKUP_AREAS || "a combinar"}) — {pickupBy}</p>
           </div>
-          <p className="rounded-2xl bg-sky/15 p-4 text-sm">Ao confirmar, as peças ficam reservadas para você. Entraremos em contato para combinar o pagamento; o pedido é confirmado assim que o pagamento for recebido.</p>
-          <PixInfo />
+          <p className="rounded-2xl bg-sky/15 p-4 text-sm">Ao confirmar, as peças ficam reservadas para você. Na próxima tela você verá o QR Code Pix com o valor exato e o botão para enviar o comprovante pelo WhatsApp.</p>
           <div className="flex gap-3">
             <button onClick={() => setStep(1)} className="flex-1 rounded-full border border-border py-3 font-semibold">Voltar</button>
             <button disabled={busy} onClick={place} className="flex-[2] rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">

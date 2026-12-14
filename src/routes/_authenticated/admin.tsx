@@ -33,6 +33,7 @@ function AdminPage() {
   const [areas, setAreas] = useState("");
   const [pixKey, setPixKey] = useState("");
   const [pixHolder, setPixHolder] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [holds, setHolds] = useState<Hold[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [costs, setCosts] = useState<Record<string, number>>({});
@@ -44,10 +45,11 @@ function AdminPage() {
       supabase.from("orders").select("*, order_items(title)").order("created_at", { ascending: false }),
       supabase.from("order_status_history").select("id, order_id, status, changed_by_name, changed_at").order("changed_at", { ascending: false }),
     ]);
-    const { data: st } = await supabase.from("store_settings").select("pickup_areas, pix_key, pix_holder").eq("id", 1).maybeSingle();
+    const { data: st } = await supabase.from("store_settings").select("pickup_areas, pix_key, pix_holder, whatsapp").eq("id", 1).maybeSingle();
     setAreas(st?.pickup_areas ?? "");
     setPixKey(st?.pix_key ?? "");
     setPixHolder(st?.pix_holder ?? "");
+    setWhatsapp(st?.whatsapp ?? "");
     const { data: c } = await supabase.from("product_costs").select("product_id, cost_price");
     setCosts(Object.fromEntries((c ?? []).map((x) => [x.product_id, Number(x.cost_price)])));
     const { data: h } = await supabase.rpc("admin_active_holds");
@@ -97,7 +99,7 @@ function AdminPage() {
   };
 
   const savePix = async () => {
-    const { error } = await supabase.from("store_settings").update({ pix_key: pixKey.trim().slice(0, 140), pix_holder: pixHolder.trim().slice(0, 120), updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await supabase.from("store_settings").update({ pix_key: pixKey.trim().slice(0, 140), pix_holder: pixHolder.trim().slice(0, 120), whatsapp: whatsapp.replace(/\D/g, "").slice(0, 15), updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) return void toast.error("Não foi possível salvar o Pix.");
     toast.success("Dados do Pix atualizados.");
   };
@@ -302,8 +304,11 @@ function AdminPage() {
               <label className="mt-3 block text-sm font-semibold">Nome do titular
                 <input maxLength={120} value={pixHolder} onChange={(e) => setPixHolder(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 font-normal" />
               </label>
-              <p className="mt-2 text-xs text-muted-foreground">Aparece para as clientes na finalização da compra e em Minha conta.</p>
-              <button onClick={() => void savePix()} className="mt-4 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">Salvar Pix</button>
+              <label className="mt-3 block text-sm font-semibold">WhatsApp da loja (com DDD) para receber comprovantes
+                <input maxLength={20} inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Ex.: 21 99999-9999" className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 font-normal" />
+              </label>
+              <p className="mt-2 text-xs text-muted-foreground">Aparecem para as clientes depois de confirmar o pedido e em Minha conta.</p>
+              <button onClick={() => void savePix()} className="mt-4 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">Salvar Pix e WhatsApp</button>
             </div>
           </div>
         )}
