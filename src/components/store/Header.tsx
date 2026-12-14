@@ -34,9 +34,11 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
 
 function useUserFirstName() {
   const [name, setName] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     const load = async (uid: string | undefined) => {
-      if (!uid) return setName(null);
+      if (!uid) { setIsAdmin(false); return setName(null); }
+      void supabase.from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").then(({ data: r }) => setIsAdmin(!!r?.length));
       const { data } = await supabase.from("profiles").select("nome").eq("id", uid).maybeSingle();
       setName(data?.nome?.trim().split(/\s+/)[0] || "Minha conta");
     };
@@ -44,15 +46,15 @@ function useUserFirstName() {
     const { data } = supabase.auth.onAuthStateChange((_e, session) => { setTimeout(() => void load(session?.user.id), 0); });
     return () => data.subscription.unsubscribe();
   }, []);
-  return name;
+  return { name, isAdmin };
 }
 
 export function Header() {
-  const userName = useUserFirstName();
+  const { name: userName, isAdmin } = useUserFirstName();
   const [open, setOpen] = useState(false);
   const isHome = useLocation({ select: (l) => l.pathname === "/" });
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <header className={`sticky top-0 z-40 border-b backdrop-blur-md ${isAdmin ? "border-neutral-300 bg-neutral-200/95" : "border-border/70 bg-background/85"}`}>
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 lg:px-8">
         <div className="flex items-center gap-1">
           {!isHome && (
