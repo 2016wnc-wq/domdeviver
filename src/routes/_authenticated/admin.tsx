@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { SalesReport } from "@/components/admin/SalesReport";
 import { CATEGORIES } from "@/lib/catalog";
-import { ORDER_STATUS } from "@/lib/orders";
+import { ORDER_STATUS, isCancelledOrder } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
 import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; observation: string; order_items: Array<{ title: string }> };
-type Tab = "pecas" | "pedidos" | "sacolas" | "vendidas" | "relatorios" | "retirada";
+type Tab = "pecas" | "sacolas" | "pedidos" | "vendidas" | "relatorios" | "retirada" | "cancelados";
 type Hold = { product_id: string; title: string; price: number; expires_at: string };
 type StatusHistory = { id: string; order_id: string; status: string; changed_by_name: string; changed_at: string };
 const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
@@ -144,12 +144,14 @@ function AdminPage() {
 
   const onSale = products.filter((p) => p.status !== "vendido");
   const sold = products.filter((p) => p.status === "vendido");
-  const tabs: Array<[Tab, string]> = [["pecas", `Peças (${onSale.length})`], ["pedidos", `Pedidos (${orders.length})`], ["sacolas", `Sacolas (${holds.length})`], ["vendidas", `Vendidas (${sold.length})`], ["relatorios", "Relatórios"], ["retirada", "Retirada"]];
+  const activeOrders = orders.filter((o) => !isCancelledOrder(o.status));
+  const cancelledOrders = orders.filter((o) => isCancelledOrder(o.status));
+  const tabs: Array<[Tab, string]> = [["pecas", `Anúncios ativos (${onSale.length})`], ["sacolas", `Itens sacolas de Clientes (${holds.length})`], ["pedidos", `Pedidos em andamento (${activeOrders.length})`], ["vendidas", `Pedidos finalizados e entregues (${sold.length})`], ["relatorios", "Relatório"], ["retirada", "Configuração de entrega"], ["cancelados", `Cancelados (${cancelledOrders.length})`]];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="font-display text-4xl">Painel do bazar</h1>
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+      <div className="mt-6 flex flex-wrap gap-2 pb-2">
         {tabs.map(([k, l]) => (
           <button key={k} onClick={() => { setTab(k); setEditing(null); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-wine text-primary-foreground" : "bg-card shadow-soft"}`}>{l}</button>
         ))}
@@ -178,8 +180,8 @@ function AdminPage() {
 
         {tab === "pedidos" && (
           <div className="space-y-3">
-            {orders.length === 0 && <p className="text-muted-foreground">Nenhum pedido ainda.</p>}
-            {orders.map((o) => {
+            {activeOrders.length === 0 && <p className="text-muted-foreground">Nenhum pedido em andamento.</p>}
+            {activeOrders.map((o) => {
               const a = o.address as Record<string, string> | null;
               return (
                 <div key={o.id} className="rounded-2xl bg-card p-4 shadow-soft">
@@ -253,6 +255,27 @@ function AdminPage() {
                 </tbody>
               </table>
             )}
+          </div>
+        )}
+
+        {tab === "cancelados" && (
+          <div className="space-y-3">
+            {cancelledOrders.length === 0 && <p className="text-muted-foreground">Nenhum pedido cancelado.</p>}
+            {cancelledOrders.map((o) => {
+              const a = o.address as Record<string, string> | null;
+              return (
+                <div key={o.id} className="rounded-2xl bg-card p-4 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">{people[o.user_id]?.nome || "Cliente"} · {people[o.user_id]?.telefone}</p>
+                    <span className="rounded-full bg-rose-soft px-3 py-1 text-xs font-semibold text-wine">{ORDER_STATUS[o.status as keyof typeof ORDER_STATUS] ?? o.status}</span>
+                  </div>
+                  <p className="mt-1 text-sm">{o.order_items.map((i) => i.title).join(", ")} — <b>{formatPrice(o.total)}</b></p>
+                  <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("pt-BR")} · {o.delivery_method === "retirada" ? `Retirada (${o.pickup_by})` : `Correios: ${a?.["rua"]}, ${a?.["numero"]} ${a?.["complemento"] ?? ""} — ${a?.["bairro"]}, ${a?.["cidade"]}/${a?.["uf"]} — CEP ${a?.["cep"]}`}</p>
+                  {observations[o.id] && <p className="mt-2 text-xs text-muted-foreground">{observations[o.id]}</p>}
+                  <button onClick={() => void deleteOrder(o.id)} className="mt-2 text-xs font-semibold text-destructive underline">Excluir pedido</button>
+                </div>
+              );
+            })}
           </div>
         )}
 

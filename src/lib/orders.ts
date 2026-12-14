@@ -9,6 +9,13 @@ export const ORDER_STATUS = {
 
 export type OrderStatus = keyof typeof ORDER_STATUS;
 
+/** Status that close a order: it leaves "Pedidos em andamento" and goes to "Cancelados". */
+export const CANCELLED_ORDER_STATUSES = ["cancelado_cliente", "cancelado_falta_pagamento"] as const;
+
+export function isCancelledOrder(status: string): boolean {
+  return (CANCELLED_ORDER_STATUSES as readonly string[]).includes(status);
+}
+
 export interface SoldRow { price: number; category: string; tipo: string | null; sold_at: string }
 
 /** Agrupa vendas para o painel: total por categoria, por tipo e por mês. */

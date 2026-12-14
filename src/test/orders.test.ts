@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ORDER_STATUS, salesStats } from "@/lib/orders";
+import { ORDER_STATUS, isCancelledOrder, salesStats } from "@/lib/orders";
 
 describe("ORDER_STATUS", () => {
   it("usa Aguardando pagamento como primeiro status", () => {
@@ -50,5 +50,19 @@ describe("salesStats", () => {
     expect(s.byCategory[0]).toEqual({ name: "feminino", pecas: 2, valor: 80.5 });
     expect(s.byTipo.find((t) => t.name === "Vestidos")).toEqual({ name: "Vestidos", pecas: 2, valor: 70 });
     expect(s.byMonth.map((m) => m.name)).toEqual(["2026-11", "2026-12"]);
+  });
+});
+
+describe("isCancelledOrder", () => {
+  it("fecha o pedido nos dois tipos de cancelamento", () => {
+    expect(isCancelledOrder("cancelado_cliente")).toBe(true);
+    expect(isCancelledOrder("cancelado_falta_pagamento")).toBe(true);
+  });
+
+  it("mantém em andamento os pedidos ainda vivos", () => {
+    expect(isCancelledOrder("aguardando_pagamento")).toBe(false);
+    expect(isCancelledOrder("pagamento_confirmado")).toBe(false);
+    expect(isCancelledOrder("local_entrega_combinado")).toBe(false);
+    expect(isCancelledOrder("entrega_realizada")).toBe(false);
   });
 });
