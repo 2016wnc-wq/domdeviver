@@ -23,7 +23,7 @@ export const Route = createFileRoute("/busca")({
 
 function SearchPage() {
   const { q } = Route.useSearch();
-  const { data } = useSuspenseQuery(productsQueryOptions);
+  const { data } = useSuspenseQuery({ ...productsQueryOptions, initialData: Route.useLoaderData(), initialDataUpdatedAt: 0 });
   const results = filterProducts(data, q ? { q } : {});
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">

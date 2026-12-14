@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Loader2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, MEASURE_LABELS } from "@/lib/catalog";
 import { IMAGE_BUCKET, resolveAdminImageUrls, type ProductRow } from "@/lib/shopify";
+import { ProductImage } from "@/components/store/ProductImage";
 
 const input = "mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-hidden focus:ring-2 focus:ring-ring";
 const PECAS = ["vestido", "blusa", "saia", "camisa", "camiseta", "bermuda", "calca", "moletom"];
@@ -28,15 +29,20 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
   useEffect(() => { void resolveAdminImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
 
   const upload = async (files: FileList | null) => {
-    if (!files) return;
+    if (!files || busy) return;
     setBusy(true);
+    try {
     for (const file of Array.from(files)) {
       const path = `${crypto.randomUUID()}.${file.name.split(".").pop() ?? "jpg"}`;
       const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file);
       if (error) toast.error(`Não foi possível enviar ${file.name}`);
       else setImages((p) => [...p, path]);
     }
+    } catch {
+      toast.error("Não foi possível enviar as fotos. Tente novamente.");
+    } finally {
     setBusy(false);
+    }
   };
   const move = (i: number, d: number) => setImages((p) => {
     const n = [...p]; const j = i + d; if (j < 0 || j >= n.length) return p;
@@ -45,8 +51,10 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const price = parseFloat(f.price.replace(",", "."));
     if (!f.title.trim() || Number.isNaN(price)) return void toast.error("Preencha nome e preço.");
+    if (images.length === 0) return void toast.error("Adicione pelo menos uma foto antes de salvar a peça.");
     setBusy(true);
     const m = Object.fromEntries(Object.entries(measures).filter(([, v]) => v.trim()).map(([k, v]) => [k, parseFloat(v.replace(",", "."))]).filter(([, v]) => !Number.isNaN(v)));
     const row = {
@@ -106,10 +114,11 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
       </div>
       <div>
         <p className="text-sm font-semibold">Fotos (a primeira é a capa)</p>
+        <p className="mt-1 text-xs text-muted-foreground">Adicione pelo menos uma foto e aguarde o envio antes de salvar.</p>
         <div className="mt-2 flex flex-wrap gap-3">
           {images.map((p, i) => (
             <div key={p} className="relative w-24">
-              <img src={urls[p]} alt="" className="h-28 w-24 rounded-xl bg-muted object-cover" />
+              <div className="h-28 w-24 overflow-hidden rounded-xl bg-muted"><ProductImage src={urls[p]} alt={`Foto ${i + 1} da peça`} /></div>
               <div className="mt-1 flex justify-between">
                 <button type="button" aria-label="Mover para trás" onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4 -rotate-90" /></button>
                 <button type="button" aria-label="Remover foto" onClick={() => setImages(images.filter((x) => x !== p))}><X className="h-4 w-4 text-wine" /></button>
@@ -118,7 +127,7 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
             </div>
           ))}
           <label className="flex h-28 w-24 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border text-center text-xs text-muted-foreground">
-            + Adicionar fotos<input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void upload(e.target.files)} />
+            {busy ? "Aguarde..." : "+ Adicionar fotos"}<input type="file" accept="image/*" multiple disabled={busy} className="sr-only" onChange={(e) => void upload(e.target.files)} />
           </label>
         </div>
       </div>

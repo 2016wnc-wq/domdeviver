@@ -57,7 +57,7 @@ function CategoryPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const cat = CATEGORIES.find((c) => c.slug === slug)!;
-  const { data: products } = useSuspenseQuery(productsQueryOptions);
+  const { data: products } = useSuspenseQuery({ ...productsQueryOptions, initialData: Route.useLoaderData(), initialDataUpdatedAt: 0 });
   const opts = availableOptions(products, cat.slug);
   const tam = search.tam ? search.tam.split(",") : [];
   const filtered = filterProducts(products, { ...search, tam }, cat.slug);

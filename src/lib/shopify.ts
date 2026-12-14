@@ -83,7 +83,7 @@ export function rowToProduct(r: ProductRow, urls: Record<string, string>): Shopi
       createdAt: r.created_at,
       availableForSale: available,
       priceRange: { minVariantPrice: price },
-      images: { edges: r.images.map((p) => ({ node: { url: urls[p] ?? p, altText: r.title } })) },
+      images: { edges: r.images.map((p) => ({ node: { url: urls[p] ?? (/^https?:\/\//.test(p) ? p : ""), altText: r.title } })) },
       variants: { edges: [{ node: { id: r.id, title: size, price, availableForSale: available, selectedOptions: [{ name: "Tamanho", value: size }] } }] },
       options: [{ name: "Tamanho", values: [size] }],
     },

@@ -32,7 +32,7 @@ const CAT_STYLE: Record<CategorySlug, { bg: string; icon: string; tone: string; 
 };
 
 function Index() {
-  const { data: products } = useSuspenseQuery(productsQueryOptions);
+  const { data: products } = useSuspenseQuery({ ...productsQueryOptions, initialData: Route.useLoaderData(), initialDataUpdatedAt: 0 });
   const available = products.filter((p) => p.node.availableForSale);
   const novidades = available.filter((p) => getMeta(p).isNew).slice(0, 8);
   const destaques = available.filter((p) => getMeta(p).featured).slice(0, 8);

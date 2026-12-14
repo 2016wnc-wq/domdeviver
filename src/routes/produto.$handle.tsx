@@ -10,12 +10,13 @@ import { FittingRoom } from "@/components/fitting/FittingRoom";
 import { CATEGORIES, getMeta, MEASURE_LABELS } from "@/lib/catalog";
 import { formatPrice, productQueryOptions } from "@/lib/shopify";
 import { cn } from "@/lib/utils";
+import { ProductImage } from "@/components/store/ProductImage";
 
 export const Route = createFileRoute("/produto/$handle")({
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(productQueryOptions(params.handle));
     if (!p) throw notFound();
-    return { title: p.node.title, description: p.node.description, image: p.node.images.edges[0]?.node.url };
+    return { product: p, title: p.node.title, description: p.node.description, image: p.node.images.edges[0]?.node.url };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Peça — Reutilize com Amor" }, { name: "robots", content: "noindex" }] };
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/produto/$handle")({
 
 function ProductPage() {
   const { handle } = Route.useParams();
-  const { data } = useSuspenseQuery(productQueryOptions(handle));
+  const { data } = useSuspenseQuery({ ...productQueryOptions(handle), initialData: Route.useLoaderData().product });
   const product = data!;
   const meta = getMeta(product);
   const images = product.node.images.edges.map((e) => e.node);
@@ -68,7 +69,7 @@ function ProductPage() {
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <button onClick={() => setZoom(true)} className="group relative block aspect-[4/5] w-full overflow-hidden rounded-3xl bg-muted shadow-soft" aria-label="Ampliar foto">
-            {img && <img src={img.url} alt={img.altText ?? product.node.title} className="h-full w-full object-cover" />}
+            <ProductImage src={img?.url} alt={img?.altText ?? product.node.title} priority />
             <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold"><ZoomIn className="h-3.5 w-3.5" />Ampliar</span>
             {!available && <span className="absolute inset-0 flex items-center justify-center bg-background/60 font-script text-6xl font-bold text-wine">Vendido</span>}
           </button>
@@ -76,7 +77,7 @@ function ProductPage() {
             <div className="mt-3 flex gap-2 overflow-x-auto">
               {images.map((im, i) => (
                 <button key={im.url} onClick={() => setActive(i)} className={cn("h-20 w-16 shrink-0 overflow-hidden rounded-xl ring-2", i === active ? "ring-wine" : "ring-transparent")}>
-                  <img src={im.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <ProductImage src={im.url} alt={`Foto ${i + 1} de ${product.node.title}`} />
                 </button>
               ))}
             </div>
@@ -141,7 +142,7 @@ function ProductPage() {
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent className="max-w-3xl border-0 bg-background p-2">
           <DialogTitle className="sr-only">{product.node.title}</DialogTitle>
-          {img && <img src={img.url} alt={img.altText ?? product.node.title} className="max-h-[85vh] w-full rounded-2xl object-contain" />}
+          <div className="aspect-[4/5] max-h-[85vh] overflow-hidden rounded-2xl"><ProductImage src={img?.url} alt={img?.altText ?? product.node.title} className="object-contain" priority /></div>
         </DialogContent>
       </Dialog>
     </div>

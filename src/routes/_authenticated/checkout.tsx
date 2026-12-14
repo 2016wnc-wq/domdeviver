@@ -6,6 +6,7 @@ import { Loader2, MapPin, Truck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
+import { ProductImage } from "@/components/store/ProductImage";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   head: () => ({ meta: [{ title: "Finalizar compra — Reutilize com Amor" }, { name: "description", content: "Revise seu pedido e escolha como receber suas peças do bazar Reutilize com Amor." }, { property: "og:title", content: "Finalizar compra — Reutilize com Amor" }, { property: "og:description", content: "Revise seu pedido e escolha como receber suas peças do bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -124,7 +125,7 @@ function CheckoutPage() {
           <div className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
             {items.map((i) => (
               <div key={i.variantId} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3">
-                <img src={i.product.node.images.edges[0]?.node.url} alt="" className="h-14 w-14 rounded-xl object-cover" />
+                <div className="h-14 w-14 overflow-hidden rounded-xl"><ProductImage src={i.product.node.images.edges[0]?.node.url} alt={i.product.node.title} /></div>
                 <p className="truncate font-semibold">{i.product.node.title}</p>
                 <p className="font-bold text-wine">{formatPrice(i.price.amount)}</p>
               </div>

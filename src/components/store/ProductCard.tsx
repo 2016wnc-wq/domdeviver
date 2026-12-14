@@ -6,6 +6,7 @@ import { getMeta } from "@/lib/catalog";
 import { formatPrice, type ShopifyProduct } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { BagIcon } from "./BagIcon";
+import { ProductImage } from "./ProductImage";
 
 export function useAddToCart(product: ShopifyProduct) {
   const addItem = useCartStore((s) => s.addItem);
@@ -39,9 +40,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl bg-card shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
       <Link to="/produto/$handle" params={{ handle: product.node.handle }} className="relative block aspect-[4/5] overflow-hidden bg-muted">
-        {img && (
-          <img src={img.url} alt={img.altText ?? product.node.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-        )}
+        <ProductImage src={img?.url} alt={img?.altText ?? product.node.title} className="transition-transform duration-700 group-hover:scale-105" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {meta.isNew && <span className="rounded-full bg-sky px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary-foreground">Novidade</span>}
           {meta.fittingEnabled && (

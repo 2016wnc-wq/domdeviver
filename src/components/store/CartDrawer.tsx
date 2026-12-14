@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
 import { BagIcon } from "./BagIcon";
+import { ProductImage } from "./ProductImage";
 
 export function CartDrawer() {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,9 +62,7 @@ export function CartDrawer() {
                 {items.map((item) => (
                   <div key={item.variantId} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-2 shadow-soft">
                     <div className="h-16 w-16 overflow-hidden rounded-xl bg-muted">
-                      {item.product.node.images.edges[0]?.node && (
-                        <img src={item.product.node.images.edges[0].node.url} alt={item.product.node.title} className="h-full w-full object-cover" />
-                      )}
+                      <ProductImage src={item.product.node.images.edges[0]?.node.url} alt={item.product.node.title} />
                     </div>
                     <div className="min-w-0">
                       <h4 className="truncate font-semibold">{item.product.node.title}</h4>
