@@ -15,4 +15,4 @@
 # Mensagem da sacola e campo de estado
 - [x] Trocar o aviso mostrado quando a peça já está na sacola de outra cliente.
 - [x] Remover "Estado de conservação" da página da peça.
-- [ ] Confirmar se o campo "Estado" também deve sair do formulário de cadastro no painel.
+- [x] Tirar o campo "Estado" do formulário de cadastro de peças no painel.

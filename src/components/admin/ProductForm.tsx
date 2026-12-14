@@ -14,7 +14,7 @@ const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""
 export function ProductForm({ product, onDone }: { product: ProductRow | null; onDone: () => void }) {
   const [f, setF] = useState({
     title: product?.title ?? "", description: product?.description ?? "", price: product ? String(product.price) : "",
-    category: product?.category ?? "feminino", tipo: product?.tipo ?? "", estado: product?.estado ?? "Ótimo estado",
+    category: product?.category ?? "feminino", tipo: product?.tipo ?? "", estado: product?.estado ?? "",
     tamanho: product?.tamanho ?? "", peca: product?.peca ?? "",
     novidade: product?.novidade ?? true, destaque: product?.destaque ?? false, provador: product?.provador ?? false,
   });
@@ -84,7 +84,6 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
           </select>
         </label>
         <label className="text-sm font-semibold">Tipo de peça<input className={input} placeholder="Vestidos, Sapatos, Acessórios..." value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} /></label>
-        <label className="text-sm font-semibold">Estado<input className={input} value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value })} /></label>
         {cat && cat.sizes.length > 0 && (
           <label className="text-sm font-semibold">Tamanho
             <select className={input} value={f.tamanho} onChange={(e) => setF({ ...f, tamanho: e.target.value })}>
