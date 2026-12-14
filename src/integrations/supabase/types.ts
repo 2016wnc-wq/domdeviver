@@ -16,20 +16,26 @@ export type Database = {
     Tables: {
       cart_holds: {
         Row: {
+          created_at: string
           expires_at: string
           product_id: string
           token: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          created_at?: string
           expires_at: string
           product_id: string
           token: string
+          user_id?: string | null
         }
         Update: {
+          created_at?: string
           expires_at?: string
           product_id?: string
           token?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -317,9 +323,14 @@ export type Database = {
       admin_active_holds: {
         Args: Record<PropertyKey, never>
         Returns: {
+          created_at: string
+          customer_id: string
+          email: string
           expires_at: string
+          nome: string
           price: number
           product_id: string
+          telefone: string
           title: string
         }[]
       }

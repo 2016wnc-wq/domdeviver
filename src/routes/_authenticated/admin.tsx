@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; observation: string; order_items: Array<{ title: string }> };
 type Tab = "pecas" | "sacolas" | "pedidos" | "vendidas" | "relatorios" | "retirada" | "cancelados";
-type Hold = { product_id: string; title: string; price: number; expires_at: string };
+type Hold = { product_id: string; title: string; price: number; expires_at: string; created_at: string; customer_id: string | null; nome: string; telefone: string; email: string };
 type StatusHistory = { id: string; order_id: string; status: string; changed_by_name: string; changed_at: string };
 const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
 
@@ -228,9 +228,16 @@ function AdminPage() {
             {holds.map((h) => {
               const left = Math.max(0, Math.floor((new Date(h.expires_at).getTime() - now) / 1000));
               return (
-                <div key={h.product_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-4 shadow-soft">
-                  <div className="min-w-0"><p className="truncate font-semibold">{h.title}</p><p className="text-xs text-muted-foreground">{formatPrice(h.price)}</p></div>
-                  <span className="shrink-0 rounded-full bg-rose-soft px-3 py-1 text-sm font-semibold text-wine">{left > 0 ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}` : "Expirada"}</span>
+                <div key={h.product_id} className="rounded-2xl bg-card p-4 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0"><p className="truncate font-semibold">{h.title}</p><p className="text-xs text-muted-foreground">{formatPrice(h.price)}</p></div>
+                    <span className="shrink-0 rounded-full bg-rose-soft px-3 py-1 text-sm font-semibold text-wine">{left > 0 ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}` : "Expirada"}</span>
+                  </div>
+                  <div className="mt-3 border-t border-border pt-3">
+                    <p className="text-sm font-semibold">{h.customer_id ? (h.nome || "Cliente sem nome cadastrado") : "Cliente sem login"}</p>
+                    <p className="text-xs text-muted-foreground">{[h.telefone, h.email].filter(Boolean).join(" · ") || "Sem telefone e e-mail cadastrados"}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Colocado na sacola em {new Date(h.created_at).toLocaleString("pt-BR")}</p>
+                  </div>
                 </div>
               );
             })}

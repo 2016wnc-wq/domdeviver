@@ -113,6 +113,20 @@
       "when": 1797275446206,
       "tag": "0015_order_status_workflow_history_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797277539437,
+      "tag": "0016_hold_customer_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797277637335,
+      "tag": "0017_fix_admin_active_holds_email_type",
+      "breakpoints": true
     }
   ]
 }
