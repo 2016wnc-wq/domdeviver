@@ -96,6 +96,14 @@ export function Header() {
         </div>
         <div className="flex items-center justify-end gap-1">
           <div className="hidden w-56 md:block xl:w-64"><SearchBox /></div>
+          <Link
+            to="/busca"
+            search={{ q: "" }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-wine/25 bg-card/80 px-3 py-1.5 text-xs font-semibold text-wine transition-all hover:-translate-y-0.5 hover:border-wine/45 hover:bg-rose-soft sm:px-4 sm:text-sm"
+          >
+            <Search className="h-3.5 w-3.5" />
+            Ver tudo
+          </Link>
           <Link to="/conta" className="flex flex-col items-center rounded-2xl px-2 py-1 text-wine hover:bg-rose-soft" aria-label={userName ? `Minha conta — ${userName}` : "Minha conta"}>
             <UserRound className="h-6 w-6" />
             {userName && <span className="max-w-20 truncate text-[11px] font-semibold leading-tight">{userName}</span>}

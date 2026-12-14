@@ -56,16 +56,8 @@ function Index() {
             className="animate-rise h-56 w-56 rounded-[2.5rem] object-cover shadow-lift sm:h-72 sm:w-72"
           />
           <p className="animate-rise mt-6 max-w-md text-base text-foreground/80 [animation-delay:200ms] sm:text-lg">
-            Peças com história, escolhidas uma a uma — com medidas reais e todo o carinho de um bazar.
+            Peças escolhidas com todo o carinho.
           </p>
-          <div className="animate-rise mt-6 flex flex-wrap justify-center gap-3 [animation-delay:350ms]">
-            <a href="#novidades" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift">
-              Começar o garimpo <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link to="/busca" search={{ q: "" }} className="inline-flex items-center gap-2 rounded-full border border-wine/30 bg-card/80 px-6 py-3 font-semibold text-wine transition-all hover:-translate-y-0.5">
-              <Search className="h-4 w-4" /> Ver tudo
-            </Link>
-          </div>
         </div>
       </section>
 
