@@ -1,3 +1,4 @@
+import { normalizePixKey } from "@/lib/pix";
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -99,7 +100,7 @@ function AdminPage() {
   };
 
   const savePix = async () => {
-    const { error } = await supabase.from("store_settings").update({ pix_key: pixKey.trim().slice(0, 140), pix_holder: pixHolder.trim().slice(0, 120), whatsapp: whatsapp.replace(/\D/g, "").slice(0, 15), updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await supabase.from("store_settings").update({ pix_key: normalizePixKey(pixKey).slice(0, 140), pix_holder: pixHolder.trim().slice(0, 120), whatsapp: whatsapp.replace(/\D/g, "").slice(0, 15), updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) return void toast.error("Não foi possível salvar o Pix.");
     toast.success("Dados do Pix atualizados.");
   };

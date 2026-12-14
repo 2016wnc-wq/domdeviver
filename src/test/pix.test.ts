@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crc16, orderCode, pixPayload, whatsappLink } from "@/lib/pix";
+import { normalizePixKey, crc16, orderCode, pixPayload, whatsappLink } from "@/lib/pix";
 
 describe("pix", () => {
   it("CRC16 padrão CCITT", () => expect(crc16("123456789")).toBe("29B1"));
@@ -13,5 +13,13 @@ describe("pix", () => {
   it("WhatsApp com DDI do Brasil", () => {
     expect(whatsappLink("(21) 98888-7777", "oi")).toBe("https://wa.me/5521988887777?text=oi");
     expect(whatsappLink("", "oi")).toBeNull();
+  });
+  it("chave Pix no padrão do Banco Central", () => {
+    expect(normalizePixKey("(21)988254449")).toBe("+5521988254449");
+    expect(normalizePixKey("21 98825-4449")).toBe("+5521988254449");
+    expect(normalizePixKey("+55 21 98825-4449")).toBe("+5521988254449");
+    expect(normalizePixKey("123.456.789-09")).toBe("12345678909");
+    expect(normalizePixKey(" Loja@Email.com ")).toBe("loja@email.com");
+    expect(pixPayload({ key: "(21)988254449", name: "V", amount: 1 })).toContain("0114+5521988254449");
   });
 });
