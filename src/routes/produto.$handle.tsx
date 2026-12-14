@@ -98,7 +98,6 @@ function ProductPage() {
           <dl className="grid grid-cols-2 gap-3 text-sm">
             {meta.size && <Info k="Tamanho da etiqueta" v={meta.size} />}
             {meta.brand && <Info k="Marca" v={meta.brand} />}
-            {meta.estado && <Info k="Estado de conservação" v={meta.estado} />}
             {meta.tipo && <Info k="Tipo" v={meta.tipo} />}
           </dl>
 

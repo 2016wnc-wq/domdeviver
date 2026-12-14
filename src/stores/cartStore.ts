@@ -36,7 +36,7 @@ export const useCartStore = create<CartStore>()(
         if (!useCartStore.persist?.hasHydrated()) await useCartStore.persist?.rehydrate();
         if (get().items.some((i) => i.variantId === item.variantId)) return;
         const { data, error } = await supabase.rpc("hold_product", { _product_id: item.variantId, _token: holdToken() });
-        if (error) throw new Error("Esta peça acabou de ir para a sacola de outra pessoa.");
+        if (error) throw new Error("Esta peça já está na sacola de outra(o) cliente. Caso a compra não seja finalizada em até 30 minutos, o item retornará à vitrine");
         set({ items: [...get().items, { ...item, quantity: 1, expiresAt: data as string }] }); // peça única
       },
       removeItem: async (variantId) => {
