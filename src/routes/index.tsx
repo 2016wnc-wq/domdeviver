@@ -91,10 +91,6 @@ function Index() {
       <Reveal className="mx-auto mt-20 max-w-3xl px-6 text-center">
         <Heart className="mx-auto h-6 w-6 fill-rose text-rose" />
         <h2 className="mt-3 font-display text-3xl sm:text-4xl">Um bazar feito com <span className="font-script text-5xl text-wine">amor</span></h2>
-        <p className="mt-4 text-foreground/75">
-          Cada peça é escolhida, conferida, medida e fotografada com cuidado. Aqui as roupas ganham uma nova chance — e você
-          leva estilo com consciência, para todas as idades e estilos.
-        </p>
       </Reveal>
 
       <Showcase id="novidades" title="Novidades" subtitle="Acabaram de chegar ao bazar" products={novidades} />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ArrowRight, Loader2, Trash2 } from "lucide-react";
+import { ArrowRight, Clock, Loader2, Trash2 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
@@ -14,6 +14,21 @@ export function CartDrawer() {
   const { items, isLoading, isSyncing, removeItem, syncCart } = useCartStore();
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
   const totalPrice = items.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
+
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!items.length) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [items.length]);
+  useEffect(() => {
+    if (items.some((i) => i.expiresAt && new Date(i.expiresAt).getTime() <= now)) void syncCart();
+  }, [now, items, syncCart]);
+  const remaining = (exp?: string) => {
+    if (!exp) return null;
+    const s = Math.max(0, Math.floor((new Date(exp).getTime() - now) / 1000));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
 
   useEffect(() => {
     if (isOpen) void syncCart();
@@ -68,6 +83,11 @@ export function CartDrawer() {
                       <h4 className="truncate font-semibold">{item.product.node.title}</h4>
                       <p className="text-xs text-muted-foreground">Tam. {item.selectedOptions.map((o) => o.value).join(" • ")}</p>
                       <p className="font-bold text-wine">{formatPrice(item.price.amount, item.price.currencyCode)}</p>
+                      {remaining(item.expiresAt) && (
+                        <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-rose">
+                          <Clock className="h-3.5 w-3.5 shrink-0" /> Reservada por {remaining(item.expiresAt)}
+                        </p>
+                      )}
                     </div>
                     <Button variant="ghost" size="icon" onClick={() => removeItem(item.variantId)} aria-label="Remover">
                       <Trash2 className="h-4 w-4" />
