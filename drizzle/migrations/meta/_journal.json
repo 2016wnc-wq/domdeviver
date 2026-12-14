@@ -92,6 +92,13 @@
       "when": 1797271447846,
       "tag": "0012_store_settings_pickup_areas",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797273924220,
+      "tag": "0013_order_cancel_delete_holds_pix",
+      "breakpoints": true
     }
   ]
 }

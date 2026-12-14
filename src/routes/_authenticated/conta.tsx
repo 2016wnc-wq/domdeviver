@@ -5,6 +5,8 @@ import { ORDER_STATUS } from "@/lib/orders";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { PixInfo } from "@/components/store/PixInfo";
 
 export const Route = createFileRoute("/_authenticated/conta")({
   head: () => ({ meta: [{ title: "Minha conta — Reutilize com Amor" }, { name: "description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:title", content: "Minha conta — Reutilize com Amor" }, { property: "og:description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -38,6 +40,15 @@ function ContaPage() {
     })();
   }, []);
 
+  const cancelOrder = async (id: string) => {
+    if (!window.confirm("Cancelar este pedido? As peças voltam para a vitrine.")) return;
+    const { error } = await supabase.rpc("cancel_my_order", { _order_id: id });
+    if (error) return void toast.error("Não foi possível cancelar o pedido.");
+    setOrders((os) => os.map((o) => (o.id === id ? { ...o, status: "cancelado" } : o)));
+    void queryClient.invalidateQueries();
+    toast.success("Pedido cancelado.");
+  };
+
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -59,6 +70,12 @@ function ContaPage() {
               <div className="flex items-center justify-between gap-2 text-sm"><span>{new Date(o.created_at).toLocaleDateString("pt-BR")}</span><span className="rounded-full bg-rose-soft px-3 py-1 font-semibold text-wine">{ORDER_STATUS[o.status] ?? o.status}</span></div>
               <p className="mt-2 font-semibold">{o.order_items.map((i) => i.title).join(", ")}</p>
               <p className="text-sm text-muted-foreground">{o.delivery_method === "retirada" ? "Retirada em local combinado" : "Correios"} · {formatPrice(o.total)}</p>
+              {o.status === "aguardando_pagamento" && (
+                <div className="mt-3 space-y-3">
+                  <PixInfo />
+                  <button onClick={() => void cancelOrder(o.id)} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Cancelar pedido</button>
+                </div>
+              )}
             </div>
           ))}
         </section>

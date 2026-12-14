@@ -223,17 +223,23 @@ export type Database = {
         Row: {
           id: number
           pickup_areas: string
+          pix_holder: string
+          pix_key: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           id?: number
           pickup_areas?: string
+          pix_holder?: string
+          pix_key?: string
           updated_at?: string
         }
         Update: {
           id?: number
           pickup_areas?: string
+          pix_holder?: string
+          pix_key?: string
           updated_at?: string
         }
         Relationships: []
@@ -262,6 +268,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_active_holds: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expires_at: string
+          price: number
+          product_id: string
+          title: string
+        }[]
+      }
+      admin_delete_order: { Args: { _order_id: string }; Returns: undefined }
+      cancel_my_order: { Args: { _order_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

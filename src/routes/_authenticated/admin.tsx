@@ -16,7 +16,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; order_items: Array<{ title: string }> };
-type Tab = "pecas" | "pedidos" | "vendidas" | "relatorios" | "retirada";
+type Tab = "pecas" | "pedidos" | "sacolas" | "vendidas" | "relatorios" | "retirada";
+type Hold = { product_id: string; title: string; price: number; expires_at: string };
 const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
 
 function AdminPage() {
@@ -27,6 +28,10 @@ function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [people, setPeople] = useState<Record<string, { nome: string; telefone: string }>>({});
   const [areas, setAreas] = useState("");
+  const [pixKey, setPixKey] = useState("");
+  const [pixHolder, setPixHolder] = useState("");
+  const [holds, setHolds] = useState<Hold[]>([]);
+  const [now, setNow] = useState(() => Date.now());
   const [editing, setEditing] = useState<ProductRow | null | "new">(null);
 
   const load = useCallback(async () => {
@@ -34,8 +39,12 @@ function AdminPage() {
       supabase.from("products").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*, order_items(title)").order("created_at", { ascending: false }),
     ]);
-    const { data: st } = await supabase.from("store_settings").select("pickup_areas").eq("id", 1).maybeSingle();
+    const { data: st } = await supabase.from("store_settings").select("pickup_areas, pix_key, pix_holder").eq("id", 1).maybeSingle();
     setAreas(st?.pickup_areas ?? "");
+    setPixKey(st?.pix_key ?? "");
+    setPixHolder(st?.pix_holder ?? "");
+    const { data: h } = await supabase.rpc("admin_active_holds");
+    setHolds((h ?? []) as Hold[]);
     setProducts(p ?? []);
     setOrders((o ?? []) as Order[]);
     const ids = [...new Set((o ?? []).map((x) => x.user_id))];
@@ -62,6 +71,27 @@ function AdminPage() {
     window.addEventListener(CATALOG_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(CATALOG_CHANGED_EVENT, refresh);
   }, [allowed, load]);
+
+  useEffect(() => {
+    if (!allowed || tab !== "sacolas") return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    const r = setInterval(() => void load(), 30000);
+    return () => { clearInterval(t); clearInterval(r); };
+  }, [allowed, tab, load]);
+
+  const deleteOrder = async (id: string) => {
+    if (!window.confirm("Excluir este pedido definitivamente? Peças reservadas voltam à vitrine.")) return;
+    const { error } = await supabase.rpc("admin_delete_order", { _order_id: id });
+    if (error) return void toast.error("Não foi possível excluir o pedido.");
+    toast.success("Pedido excluído.");
+    void load();
+  };
+
+  const savePix = async () => {
+    const { error } = await supabase.from("store_settings").update({ pix_key: pixKey.trim().slice(0, 140), pix_holder: pixHolder.trim().slice(0, 120), updated_at: new Date().toISOString() }).eq("id", 1);
+    if (error) return void toast.error("Não foi possível salvar o Pix.");
+    toast.success("Dados do Pix atualizados.");
+  };
 
   const markSold = async (p: ProductRow) => {
     const { error } = await supabase.from("products").update({ status: "vendido", sold_at: new Date().toISOString(), sold_price: p.price, archived: true }).eq("id", p.id);
@@ -99,7 +129,7 @@ function AdminPage() {
 
   const onSale = products.filter((p) => p.status !== "vendido");
   const sold = products.filter((p) => p.status === "vendido");
-  const tabs: Array<[Tab, string]> = [["pecas", `Peças (${onSale.length})`], ["pedidos", `Pedidos (${orders.length})`], ["vendidas", `Vendidas (${sold.length})`], ["relatorios", "Relatórios"], ["retirada", "Retirada"]];
+  const tabs: Array<[Tab, string]> = [["pecas", `Peças (${onSale.length})`], ["pedidos", `Pedidos (${orders.length})`], ["sacolas", `Sacolas (${holds.length})`], ["vendidas", `Vendidas (${sold.length})`], ["relatorios", "Relatórios"], ["retirada", "Retirada"]];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -144,8 +174,24 @@ function AdminPage() {
                       {Object.entries(ORDER_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                     </select>
                   </div>
+                  <button onClick={() => void deleteOrder(o.id)} className="mt-2 text-xs font-semibold text-destructive underline">Excluir pedido</button>
                   <p className="mt-1 text-sm">{o.order_items.map((i) => i.title).join(", ")} — <b>{formatPrice(o.total)}</b></p>
                   <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("pt-BR")} · {o.delivery_method === "retirada" ? `Retirada (${o.pickup_by})` : `Correios: ${a?.["rua"]}, ${a?.["numero"]} ${a?.["complemento"] ?? ""} — ${a?.["bairro"]}, ${a?.["cidade"]}/${a?.["uf"]} — CEP ${a?.["cep"]}`}</p>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === "sacolas" && (
+          <div className="space-y-3">
+            {holds.length === 0 && <p className="text-muted-foreground">Nenhuma peça nas sacolas agora.</p>}
+            {holds.map((h) => {
+              const left = Math.max(0, Math.floor((new Date(h.expires_at).getTime() - now) / 1000));
+              return (
+                <div key={h.product_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-4 shadow-soft">
+                  <div className="min-w-0"><p className="truncate font-semibold">{h.title}</p><p className="text-xs text-muted-foreground">{formatPrice(h.price)}</p></div>
+                  <span className="shrink-0 rounded-full bg-rose-soft px-3 py-1 text-sm font-semibold text-wine">{left > 0 ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}` : "Expirada"}</span>
                 </div>
               );
             })}
@@ -180,6 +226,16 @@ function AdminPage() {
             </label>
             <p className="mt-2 text-xs text-muted-foreground">Aparece para as clientes na finalização da compra.</p>
             <button onClick={() => void saveAreas()} className="mt-4 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">Salvar bairros</button>
+            <div className="mt-8 border-t border-border pt-6">
+              <label className="block text-sm font-semibold">Chave Pix
+                <input maxLength={140} value={pixKey} onChange={(e) => setPixKey(e.target.value)} placeholder="E-mail, telefone, CPF ou chave aleatória" className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 font-normal" />
+              </label>
+              <label className="mt-3 block text-sm font-semibold">Nome do titular
+                <input maxLength={120} value={pixHolder} onChange={(e) => setPixHolder(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 font-normal" />
+              </label>
+              <p className="mt-2 text-xs text-muted-foreground">Aparece para as clientes na finalização da compra e em Minha conta.</p>
+              <button onClick={() => void savePix()} className="mt-4 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">Salvar Pix</button>
+            </div>
           </div>
         )}
 
