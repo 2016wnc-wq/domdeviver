@@ -219,6 +219,25 @@ export type Database = {
         }
         Relationships: []
       }
+      store_settings: {
+        Row: {
+          id: number
+          pickup_areas: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          pickup_areas?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          pickup_areas?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
