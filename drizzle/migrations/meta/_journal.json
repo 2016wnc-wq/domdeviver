@@ -127,6 +127,13 @@
       "when": 1797277637335,
       "tag": "0017_fix_admin_active_holds_email_type",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797278162580,
+      "tag": "0018_product_costs_and_hold_login",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,14 @@ export function useAddToCart(product: ShopifyProduct) {
   const inCart = useCartStore((s) => s.items.some((i) => i.product.node.id === product.node.id));
   const variant = product.node.variants.edges[0]?.node;
   const available = !!variant?.availableForSale;
+  const navigate = useNavigate();
   const add = async () => {
     if (!variant) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast.info("Entre na sua conta para colocar peças na sacola.", { position: "top-center" });
+      return void navigate({ to: "/auth" });
+    }
     try {
     await addItem({
       product,

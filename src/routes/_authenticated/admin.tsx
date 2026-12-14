@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ProductForm } from "@/components/admin/ProductForm";
-import { SalesReport } from "@/components/admin/SalesReport";
+import { Reports } from "@/components/admin/Reports";
 import { CATEGORIES } from "@/lib/catalog";
 import { ORDER_STATUS, isCancelledOrder } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
@@ -35,6 +35,7 @@ function AdminPage() {
   const [pixHolder, setPixHolder] = useState("");
   const [holds, setHolds] = useState<Hold[]>([]);
   const [now, setNow] = useState(() => Date.now());
+  const [costs, setCosts] = useState<Record<string, number>>({});
   const [editing, setEditing] = useState<ProductRow | null | "new">(null);
 
   const load = useCallback(async () => {
@@ -47,6 +48,8 @@ function AdminPage() {
     setAreas(st?.pickup_areas ?? "");
     setPixKey(st?.pix_key ?? "");
     setPixHolder(st?.pix_holder ?? "");
+    const { data: c } = await supabase.from("product_costs").select("product_id, cost_price");
+    setCosts(Object.fromEntries((c ?? []).map((x) => [x.product_id, Number(x.cost_price)])));
     const { data: h } = await supabase.rpc("admin_active_holds");
     setHolds((h ?? []) as Hold[]);
     setProducts(p ?? []);
@@ -307,7 +310,13 @@ function AdminPage() {
         )}
 
         {tab === "relatorios" && (
-          <SalesReport rows={sold.map((p) => ({ price: Number(p.sold_price ?? p.price), category: p.category, tipo: p.tipo, sold_at: p.sold_at ?? p.updated_at }))} />
+          <Reports
+            stock={products.map((p) => ({ category: p.category, tipo: p.tipo, status: p.status }))}
+            orders={orders}
+            people={people}
+            sold={sold.map((p) => ({ price: Number(p.sold_price ?? p.price), category: p.category, tipo: p.tipo, sold_at: p.sold_at ?? p.updated_at }))}
+            profit={sold.map((p) => ({ title: p.title, price: Number(p.sold_price ?? p.price), cost: costs[p.id] ?? null }))}
+          />
         )}
       </div>
     </div>

@@ -9,6 +9,8 @@ import { ProductImage } from "@/components/store/ProductImage";
 const input = "mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-hidden focus:ring-2 focus:ring-ring";
 const PECAS = ["vestido", "blusa", "saia", "camisa", "camiseta", "bermuda", "calca", "moletom"];
 
+export const TIPOS = ["Acessórios", "Bermuda", "Blusa", "Bolsa", "Brinquedo", "Calça", "Camisa", "Camiseta", "Casaco", "Macacão", "Mochila", "Moletom", "Saia", "Sandália", "Sapatos", "Short", "Tênis", "Vestido", "Outros"];
+
 const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export function ProductForm({ product, onDone }: { product: ProductRow | null; onDone: () => void }) {
@@ -24,6 +26,11 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
   const [images, setImages] = useState<string[]>(product?.images ?? []);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [cost, setCost] = useState("");
+  useEffect(() => {
+    if (!product) return;
+    void supabase.from("product_costs").select("cost_price").eq("product_id", product.id).maybeSingle().then(({ data }) => { if (data) setCost(String(data.cost_price)); });
+  }, [product]);
   const cat = CATEGORIES.find((c) => c.slug === f.category);
 
   useEffect(() => { void resolveAdminImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
@@ -54,6 +61,9 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
     if (busy) return;
     const price = parseFloat(f.price.replace(",", "."));
     if (!f.title.trim() || Number.isNaN(price)) return void toast.error("Preencha nome e preço.");
+    const costPrice = parseFloat(cost.replace(",", "."));
+    if (Number.isNaN(costPrice) || costPrice < 0) return void toast.error("Informe o valor de compra da peça.");
+    if (!f.tipo) return void toast.error("Escolha o tipo de peça.");
     if (images.length === 0) return void toast.error("Adicione pelo menos uma foto antes de salvar a peça.");
     setBusy(true);
     const m = Object.fromEntries(Object.entries(measures).filter(([, v]) => v.trim()).map(([k, v]) => [k, parseFloat(v.replace(",", "."))]).filter(([, v]) => !Number.isNaN(v)));
@@ -62,10 +72,12 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
       tipo: f.tipo || null, estado: f.estado || null, tamanho: f.tamanho || null, peca: f.peca || null,
       novidade: f.novidade, destaque: f.destaque, provador: f.provador, measures: m, images, updated_at: new Date().toISOString(),
     };
-    const { error } = product
-      ? await supabase.from("products").update(row).eq("id", product.id)
-      : await supabase.from("products").insert({ ...row, handle: `${slugify(f.title)}-${Math.random().toString(36).slice(2, 6)}` });
+    const { data: saved, error } = product
+      ? await supabase.from("products").update(row).eq("id", product.id).select("id").single()
+      : await supabase.from("products").insert({ ...row, handle: `${slugify(f.title)}-${Math.random().toString(36).slice(2, 6)}` }).select("id").single();
+    const costErr = saved ? (await supabase.from("product_costs").upsert({ product_id: saved.id, cost_price: costPrice, updated_at: new Date().toISOString() })).error : null;
     setBusy(false);
+    if (costErr) return void toast.error("A peça foi salva, mas não foi possível salvar o valor de compra.");
     if (error) return void toast.error("Não foi possível salvar a peça.");
     toast.success(product ? "Peça atualizada!" : "Peça cadastrada!");
     onDone();
@@ -83,7 +95,13 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
             {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
           </select>
         </label>
-        <label className="text-sm font-semibold">Tipo de peça<input className={input} placeholder="Vestidos, Sapatos, Acessórios..." value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} /></label>
+        <label className="text-sm font-semibold">Valor de compra (R$)<input className={input} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /><span className="mt-1 block text-xs font-normal text-muted-foreground">Só a administração vê este valor.</span></label>
+        <label className="text-sm font-semibold">Tipo de peça (subcategoria)
+          <select className={input} value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}>
+            <option value="">Escolha...</option>
+            {[...TIPOS, ...(f.tipo && !TIPOS.includes(f.tipo) ? [f.tipo] : [])].map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
         {cat && cat.sizes.length > 0 && (
           <label className="text-sm font-semibold">Tamanho
             <select className={input} value={f.tamanho} onChange={(e) => setF({ ...f, tamanho: e.target.value })}>

@@ -66,3 +66,36 @@ describe("isCancelledOrder", () => {
     expect(isCancelledOrder("entrega_realizada")).toBe(false);
   });
 });
+
+import { customerRanking, financialOverview, inventoryOverview, profitOverview, statusOverview } from "@/lib/orders";
+
+describe("relatórios", () => {
+  it("lucro é venda menos compra e ignora peças sem valor de compra", () => {
+    const p = profitOverview([{ title: "A", price: 50, cost: 20 }, { title: "B", price: 30, cost: 35 }, { title: "C", price: 40, cost: null }]);
+    expect(p.lucro).toBe(25);
+    expect(p.semCusto).toBe(1);
+    expect(p.itens[1]!.lucro).toBe(-5);
+  });
+  it("financeiro separa recebido, a receber e cancelado", () => {
+    const f = financialOverview([
+      { user_id: "u", status: "entrega_realizada", total: 40, created_at: "2026-01-01" },
+      { user_id: "u", status: "aguardando_pagamento", total: 10, created_at: "2026-01-01" },
+      { user_id: "u", status: "cancelado_cliente", total: 5, created_at: "2026-01-01" },
+    ]);
+    expect(f).toEqual({ recebido: 40, aReceber: 10, cancelado: 5, ticketMedio: 40 });
+  });
+  it("clientes ordenados de mais pedidos para menos", () => {
+    const r = customerRanking([
+      { user_id: "a", status: "entrega_realizada", total: 10, created_at: "2026-01-01" },
+      { user_id: "b", status: "entrega_realizada", total: 10, created_at: "2026-01-01" },
+      { user_id: "b", status: "cancelado_cliente", total: 10, created_at: "2026-01-02" },
+    ]);
+    expect(r.map((x) => x.user_id)).toEqual(["b", "a"]);
+    expect(r[0]!.gasto).toBe(10);
+  });
+  it("status e visão geral contam por grupo", () => {
+    expect(statusOverview([{ user_id: "a", status: "aguardando_pagamento", total: 10, created_at: "" }])[0]!.pedidos).toBe(1);
+    const v = inventoryOverview([{ category: "feminino", tipo: "Vestido", status: "disponivel" }, { category: "feminino", tipo: "Vestido", status: "vendido" }]);
+    expect(v[0]).toMatchObject({ total: 2, disponiveis: 1, vendidas: 1, tipos: [{ name: "Vestido", pecas: 2 }] });
+  });
+});
