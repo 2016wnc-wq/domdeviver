@@ -8,6 +8,7 @@ import { SalesReport } from "@/components/admin/SalesReport";
 import { CATEGORIES } from "@/lib/catalog";
 import { ORDER_STATUS } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
+import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Painel — Reutilize com Amor" }, { name: "description", content: "Administre peças, pedidos e relatórios do bazar Reutilize com Amor." }, { property: "og:title", content: "Painel — Reutilize com Amor" }, { property: "og:description", content: "Administre peças, pedidos e relatórios do bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -51,6 +52,13 @@ function AdminPage() {
       if (ok) void load();
     })();
   }, [load]);
+
+  useEffect(() => {
+    if (!allowed) return;
+    const refresh = () => void load();
+    window.addEventListener(CATALOG_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(CATALOG_CHANGED_EVENT, refresh);
+  }, [allowed, load]);
 
   const markSold = async (p: ProductRow) => {
     const { error } = await supabase.from("products").update({ status: "vendido", sold_at: new Date().toISOString(), sold_price: p.price, archived: true }).eq("id", p.id);

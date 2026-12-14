@@ -133,7 +133,7 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
       </div>
       <div className="flex gap-3">
         <button type="button" onClick={onDone} className="flex-1 rounded-full border border-border py-3 font-semibold">Cancelar</button>
-        <button disabled={busy} className="flex-[2] rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">{busy ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Salvar peça"}</button>
+        <button disabled={busy} className="flex-[2] rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60">{busy ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : product ? "Atualizar peça" : "Salvar peça"}</button>
       </div>
     </form>
   );

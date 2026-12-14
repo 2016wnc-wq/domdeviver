@@ -78,6 +78,13 @@
       "when": 1796959547443,
       "tag": "0010_shipping_quote",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797264912776,
+      "tag": "0011_sync_catalog_updates",
+      "breakpoints": true
     }
   ]
 }
