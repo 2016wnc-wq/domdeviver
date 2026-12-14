@@ -81,12 +81,56 @@ export type Database = {
           },
         ]
       }
+      order_status_history: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          changed_by_name: string
+          id: string
+          order_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_name?: string
+          id?: string
+          order_id: string
+          status: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          changed_by_name?: string
+          id?: string
+          order_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           address: Json | null
           created_at: string
           delivery_method: string
           id: string
+          observation: string
           pickup_by: string | null
           shipping: number
           status: string
@@ -99,6 +143,7 @@ export type Database = {
           created_at?: string
           delivery_method: string
           id?: string
+          observation?: string
           pickup_by?: string | null
           shipping?: number
           status?: string
@@ -110,6 +155,7 @@ export type Database = {
           created_at?: string
           delivery_method?: string
           id?: string
+          observation?: string
           pickup_by?: string | null
           shipping?: number
           status?: string

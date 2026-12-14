@@ -1,9 +1,13 @@
-export const ORDER_STATUS: Record<string, string> = {
+export const ORDER_STATUS = {
   aguardando_pagamento: "Aguardando pagamento",
-  pago: "Pago",
-  enviado: "Enviado / retirado",
-  cancelado: "Cancelado",
-};
+  pagamento_confirmado: "Pagamento confirmado",
+  local_entrega_combinado: "Local de entrega combinado",
+  entrega_realizada: "Entrega realizada",
+  cancelado_cliente: "Pedido cancelado pelo cliente",
+  cancelado_falta_pagamento: "Pedido cancelado por falta de pagamento",
+} as const;
+
+export type OrderStatus = keyof typeof ORDER_STATUS;
 
 export interface SoldRow { price: number; category: string; tipo: string | null; sold_at: string }
 

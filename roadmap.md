@@ -16,3 +16,9 @@
 - [x] Trocar o aviso mostrado quando a peça já está na sacola de outra cliente.
 - [x] Remover "Estado de conservação" da página da peça.
 - [x] Tirar o campo "Estado" do formulário de cadastro de peças no painel.
+
+# Gestão de status dos pedidos
+- [x] Adotar os seis status de pagamento, entrega e cancelamento definidos pelo usuário.
+- [x] Registrar responsável, data e hora de cada mudança de status, visíveis somente às administradoras.
+- [x] Adicionar observações de pagamento e entrega editáveis pelas administradoras.
+- [x] Validar as regras no banco, os testes e a navegação no painel.

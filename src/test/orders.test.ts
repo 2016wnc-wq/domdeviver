@@ -1,5 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { salesStats } from "@/lib/orders";
+import { ORDER_STATUS, salesStats } from "@/lib/orders";
+
+describe("ORDER_STATUS", () => {
+  it("usa Aguardando pagamento como primeiro status", () => {
+    expect(ORDER_STATUS.aguardando_pagamento).toBe("Aguardando pagamento");
+  });
+
+  it("distingue a confirmação do pagamento", () => {
+    expect(ORDER_STATUS.pagamento_confirmado).toBe("Pagamento confirmado");
+  });
+
+  it("registra quando o local de entrega foi combinado", () => {
+    expect(ORDER_STATUS.local_entrega_combinado).toBe("Local de entrega combinado");
+  });
+
+  it("registra a entrega realizada", () => {
+    expect(ORDER_STATUS.entrega_realizada).toBe("Entrega realizada");
+  });
+
+  it("distingue o cancelamento feito pelo cliente", () => {
+    expect(ORDER_STATUS.cancelado_cliente).toBe("Pedido cancelado pelo cliente");
+  });
+
+  it("distingue o cancelamento por falta de pagamento", () => {
+    expect(ORDER_STATUS.cancelado_falta_pagamento).toBe("Pedido cancelado por falta de pagamento");
+  });
+
+  it("oferece exatamente os seis status definidos para a gestão", () => {
+    expect(Object.keys(ORDER_STATUS)).toEqual([
+      "aguardando_pagamento",
+      "pagamento_confirmado",
+      "local_entrega_combinado",
+      "entrega_realizada",
+      "cancelado_cliente",
+      "cancelado_falta_pagamento",
+    ]);
+  });
+});
 
 describe("salesStats", () => {
   it("soma peças vendidas e valor por categoria, tipo e mês", () => {

@@ -15,9 +15,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; order_items: Array<{ title: string }> };
+type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; observation: string; order_items: Array<{ title: string }> };
 type Tab = "pecas" | "pedidos" | "sacolas" | "vendidas" | "relatorios" | "retirada";
 type Hold = { product_id: string; title: string; price: number; expires_at: string };
+type StatusHistory = { id: string; order_id: string; status: string; changed_by_name: string; changed_at: string };
 const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
 
 function AdminPage() {
@@ -26,6 +27,8 @@ function AdminPage() {
   const [tab, setTab] = useState<Tab>("pecas");
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [history, setHistory] = useState<StatusHistory[]>([]);
+  const [observations, setObservations] = useState<Record<string, string>>({});
   const [people, setPeople] = useState<Record<string, { nome: string; telefone: string }>>({});
   const [areas, setAreas] = useState("");
   const [pixKey, setPixKey] = useState("");
@@ -35,9 +38,10 @@ function AdminPage() {
   const [editing, setEditing] = useState<ProductRow | null | "new">(null);
 
   const load = useCallback(async () => {
-    const [{ data: p }, { data: o }] = await Promise.all([
+    const [{ data: p }, { data: o }, { data: hst }] = await Promise.all([
       supabase.from("products").select("*").order("created_at", { ascending: false }),
       supabase.from("orders").select("*, order_items(title)").order("created_at", { ascending: false }),
+      supabase.from("order_status_history").select("id, order_id, status, changed_by_name, changed_at").order("changed_at", { ascending: false }),
     ]);
     const { data: st } = await supabase.from("store_settings").select("pickup_areas, pix_key, pix_holder").eq("id", 1).maybeSingle();
     setAreas(st?.pickup_areas ?? "");
@@ -47,6 +51,8 @@ function AdminPage() {
     setHolds((h ?? []) as Hold[]);
     setProducts(p ?? []);
     setOrders((o ?? []) as Order[]);
+    setHistory(hst ?? []);
+    setObservations(Object.fromEntries((o ?? []).map((x) => [x.id, x.observation])));
     const ids = [...new Set((o ?? []).map((x) => x.user_id))];
     if (ids.length) {
       const { data: pr } = await supabase.from("profiles").select("id, nome, telefone").in("id", ids);
@@ -106,7 +112,16 @@ function AdminPage() {
   const setOrderStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
     if (error) return void toast.error("Não foi possível atualizar o pedido.");
-    if (status === "pago") await supabase.from("products").update({ archived: true }).eq("status", "vendido").eq("archived", false);
+    toast.success("Status atualizado e registrado no histórico.");
+    if (status === "pagamento_confirmado") await supabase.from("products").update({ archived: true }).eq("status", "vendido").eq("archived", false);
+    void load();
+  };
+
+  const saveObservation = async (id: string) => {
+    const observation = (observations[id] ?? "").trim().slice(0, 2000);
+    const { error } = await supabase.from("orders").update({ observation }).eq("id", id);
+    if (error) return void toast.error("Não foi possível salvar a observação.");
+    toast.success("Observação salva.");
     void load();
   };
 
@@ -177,6 +192,28 @@ function AdminPage() {
                   <button onClick={() => void deleteOrder(o.id)} className="mt-2 text-xs font-semibold text-destructive underline">Excluir pedido</button>
                   <p className="mt-1 text-sm">{o.order_items.map((i) => i.title).join(", ")} — <b>{formatPrice(o.total)}</b></p>
                   <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("pt-BR")} · {o.delivery_method === "retirada" ? `Retirada (${o.pickup_by})` : `Correios: ${a?.["rua"]}, ${a?.["numero"]} ${a?.["complemento"] ?? ""} — ${a?.["bairro"]}, ${a?.["cidade"]}/${a?.["uf"]} — CEP ${a?.["cep"]}`}</p>
+                  <label className="mt-4 block text-sm font-semibold">Observações sobre pagamento e entrega
+                    <textarea
+                      value={observations[o.id] ?? o.observation}
+                      onChange={(e) => setObservations((current) => ({ ...current, [o.id]: e.target.value }))}
+                      maxLength={2000}
+                      rows={3}
+                      placeholder="Ex.: Pix recebido em 14/12; retirada combinada para sábado às 10h."
+                      className="mt-1 w-full resize-y rounded-xl border border-border bg-background px-3 py-2 font-normal"
+                    />
+                  </label>
+                  <button onClick={() => void saveObservation(o.id)} className="mt-2 rounded-full border border-border px-4 py-2 text-sm font-semibold">Salvar observação</button>
+                  <div className="mt-4 border-t border-border pt-3">
+                    <p className="text-sm font-semibold">Histórico de status</p>
+                    <div className="mt-2 space-y-2">
+                      {history.filter((h) => h.order_id === o.id).map((h) => (
+                        <p key={h.id} className="text-xs text-muted-foreground">
+                          <span className="font-semibold text-foreground">{ORDER_STATUS[h.status as keyof typeof ORDER_STATUS] ?? h.status}</span>
+                          {" · "}{h.changed_by_name || "Não identificado"}{" · "}{new Date(h.changed_at).toLocaleString("pt-BR")}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               );
             })}

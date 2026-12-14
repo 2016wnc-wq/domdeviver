@@ -44,7 +44,7 @@ function ContaPage() {
     if (!window.confirm("Cancelar este pedido? As peças voltam para a vitrine.")) return;
     const { error } = await supabase.rpc("cancel_my_order", { _order_id: id });
     if (error) return void toast.error("Não foi possível cancelar o pedido.");
-    setOrders((os) => os.map((o) => (o.id === id ? { ...o, status: "cancelado" } : o)));
+    setOrders((os) => os.map((o) => (o.id === id ? { ...o, status: "cancelado_cliente" } : o)));
     void queryClient.invalidateQueries();
     toast.success("Pedido cancelado.");
   };
@@ -67,7 +67,7 @@ function ContaPage() {
           <h2 className="font-display text-2xl">Meus pedidos</h2>
           {orders.map((o) => (
             <div key={o.id} className="rounded-3xl bg-card p-5 shadow-soft">
-              <div className="flex items-center justify-between gap-2 text-sm"><span>{new Date(o.created_at).toLocaleDateString("pt-BR")}</span><span className="rounded-full bg-rose-soft px-3 py-1 font-semibold text-wine">{ORDER_STATUS[o.status] ?? o.status}</span></div>
+              <div className="flex items-center justify-between gap-2 text-sm"><span>{new Date(o.created_at).toLocaleDateString("pt-BR")}</span><span className="rounded-full bg-rose-soft px-3 py-1 font-semibold text-wine">{ORDER_STATUS[o.status as keyof typeof ORDER_STATUS] ?? o.status}</span></div>
               <p className="mt-2 font-semibold">{o.order_items.map((i) => i.title).join(", ")}</p>
               <p className="text-sm text-muted-foreground">{o.delivery_method === "retirada" ? "Retirada em local combinado" : "Correios"} · {formatPrice(o.total)}</p>
               {o.status === "aguardando_pagamento" && (
