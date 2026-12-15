@@ -35,20 +35,36 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
 
   useEffect(() => { void resolveAdminImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
 
+  const [progress, setProgress] = useState("");
   const upload = async (files: FileList | null) => {
     if (!files || busy) return;
+    const list = Array.from(files);
     setBusy(true);
+    let done = 0;
+    setProgress(`0/${list.length}`);
     try {
-    for (const file of Array.from(files)) {
-      const path = `${crypto.randomUUID()}.${file.name.split(".").pop() ?? "jpg"}`;
-      const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file);
-      if (error) toast.error(`Não foi possível enviar ${file.name}`);
-      else setImages((p) => [...p, path]);
-    }
-    } catch {
-      toast.error("Não foi possível enviar as fotos. Tente novamente.");
+      // Envia até 3 fotos por vez, já reduzidas, para não travar o navegador.
+      const queue = [...list];
+      const worker = async () => {
+        while (queue.length) {
+          const file = queue.shift()!;
+          try {
+            const blob = await shrinkImage(file);
+            const path = `${crypto.randomUUID()}.jpg`;
+            const { error } = await withTimeout(supabase.storage.from(IMAGE_BUCKET).upload(path, blob, { contentType: "image/jpeg" }), 60_000);
+            if (error) toast.error(`Não foi possível enviar ${file.name}`);
+            else setImages((p) => [...p, path]);
+          } catch {
+            toast.error(`Não foi possível enviar ${file.name}. Tente novamente.`);
+          }
+          done++;
+          setProgress(`${done}/${list.length}`);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(3, list.length) }, worker));
     } finally {
-    setBusy(false);
+      setBusy(false);
+      setProgress("");
     }
   };
   const move = (i: number, d: number) => setImages((p) => {
@@ -144,7 +160,7 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
             </div>
           ))}
           <label className="flex h-28 w-24 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border text-center text-xs text-muted-foreground">
-            {busy ? "Aguarde..." : "+ Adicionar fotos"}<input type="file" accept="image/*" multiple disabled={busy} className="sr-only" onChange={(e) => void upload(e.target.files)} />
+            {busy ? (progress ? `Enviando ${progress}` : "Aguarde...") : "+ Adicionar fotos"}<input type="file" accept="image/*" multiple disabled={busy} className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
           </label>
         </div>
       </div>
@@ -154,4 +170,27 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
       </div>
     </form>
   );
+}
+
+function withTimeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
+  return Promise.race([Promise.resolve(p), new Promise<T>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+}
+
+/** Reduz a foto para no máximo 1600px em JPEG, evitando arquivos enormes do celular. */
+async function shrinkImage(file: File, max = 1600): Promise<Blob> {
+  if (typeof createImageBitmap !== "function") return file;
+  const bmp = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.82));
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error("encode");
+    return blob;
+  } finally {
+    bmp.close();
+  }
 }
