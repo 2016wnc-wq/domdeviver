@@ -2,7 +2,6 @@
 // foi mantido para não mudar as vitrines, filtros e página de produto.
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { signProductImages } from "@/lib/images.functions";
 import { chunk, SIGN_BATCH } from "@/lib/imageBatch";
 
 export type ProductRow = Tables<"products">;
@@ -37,13 +36,18 @@ export interface ShopifyProduct {
 
 export const IMAGE_BUCKET = "product-images";
 
-/** Fotos da vitrine: links assinados pelo servidor, só de peças não arquivadas. */
+/**
+ * Fotos da vitrine: links temporários pedidos com a chave pública. As regras do
+ * armazenamento só liberam fotos de peças não arquivadas, então funciona em qualquer hospedagem.
+ */
 export async function resolveImageUrls(paths: string[]): Promise<Record<string, string>> {
   const map: Record<string, string> = {};
   for (const p of paths) if (/^https?:\/\//.test(p)) map[p] = p;
   const stored = [...new Set(paths.filter((p) => !/^https?:\/\//.test(p)))];
-  const signed = await Promise.all(chunk(stored, SIGN_BATCH).map((part) => signProductImages({ data: { paths: part } })));
-  Object.assign(map, ...signed);
+  const signed = await Promise.all(
+    chunk(stored, SIGN_BATCH).map((part) => supabase.storage.from(IMAGE_BUCKET).createSignedUrls(part, 60 * 60 * 24)),
+  );
+  for (const { data } of signed) for (const d of data ?? []) if (d.path && d.signedUrl) map[d.path] = d.signedUrl;
   return map;
 }
 

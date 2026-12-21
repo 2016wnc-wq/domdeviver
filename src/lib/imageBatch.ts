@@ -1,4 +1,4 @@
-/** Quantas fotos o servidor aceita assinar por pedido; a vitrine divide a lista neste tamanho. */
+/** Quantas fotos a vitrine pede por vez ao armazenamento. */
 export const SIGN_BATCH = 200;
 
 export function chunk<T>(list: T[], size: number): T[][] {

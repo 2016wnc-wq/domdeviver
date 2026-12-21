@@ -36,4 +36,5 @@
 - [x] Sacola separada por conta.
 - [x] Fotos da vitrine carregadas em lotes.
 - [x] Botão de compra fixo no celular.
-- [ ] Publicação na Vercel: guia pronto em DEPLOY-VERCEL.md; as fotos das peças na Vercel aguardam a decisão do usuário.
+- [x] Adaptar as fotos das peças para abrirem na Vercel.
+- [ ] Publicação na Vercel: guia pronto em DEPLOY-VERCEL.md. Depende do usuário: conectar o GitHub, importar na Vercel e testar o login no endereço novo.

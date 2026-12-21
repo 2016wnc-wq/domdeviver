@@ -40,9 +40,8 @@ Marque as três opções (Production, Preview e Development) e clique em **Deplo
 
 ## 4. Pontos de atenção antes de divulgar o endereço da Vercel
 
-- **Fotos das peças.** Hoje as fotos são liberadas por uma chave reservada que só existe dentro do
-  Lovable e não pode ser copiada para a Vercel. Sem uma adaptação do site, as vitrines na Vercel
-  não carregam. Peça ao Lovable para "adaptar as fotos para a Vercel" antes de divulgar.
+- **Fotos das peças.** O site já está adaptado: as fotos de peças à venda abrem com a chave pública,
+  sem depender de nada exclusivo do Lovable. Fotos de peças arquivadas continuam restritas.
 - **Login.** O endereço da Vercel precisa estar autorizado para o login por e-mail (link de
   confirmação e de nova senha) e pelo Google. Teste criar conta, entrar e redefinir a senha
   no endereço novo.

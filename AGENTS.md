@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Products live in Lovable Cloud table public.products, managed in /admin; src/lib/shopify.ts (legacy name) maps rows to the ShopifyProduct shape with synthesized `key:value` tags parsed by src/lib/catalog.ts. Why: user wants to sell and manage pieces without Shopify while keeping existing pages.
-- Product photos are in the private bucket product-images; only admins read it directly (resolveAdminImageUrls), visitors get signed URLs from the signProductImages server fn, limited to non-archived products. Why: no open bucket reads.
+- Product photos are in the private bucket product-images; a storage.objects SELECT policy lets anon/authenticated read only objects listed in a non-archived product's images, so resolveImageUrls signs URLs with the publishable-key client (no service role, no server fn); admins read everything (resolveAdminImageUrls). Why: photos must work on any host while archived photos stay restricted.
 - Use ProductImage for product photos on every shopping surface, and require a completed photo upload before ProductForm saves. Why: failures must show an honest unavailable state rather than broken images or blank listings.
 - Seed catalog useSuspenseQuery from route loader initialData; lists use initialDataUpdatedAt: 0 to refresh cart-hold visibility after hydration. Why: signed URLs match on first render while browser-specific reservations still refresh.
 - Checkout calls the place_order RPC, which locks and reserves unique pieces; order status 'entrega_realizada' marks them vendido via trigger, and moving back from that status or cancelling releases them. Why: no piece is sold twice.
@@ -49,4 +49,4 @@ use the editor.
 - ProductForm saves through the admin_save_product RPC (product row + product_costs in one transaction); never write the two tables separately from the form. Why: no live listing without its cost, no duplicates on retry.
 - Checkout calls place_order with _expected_items_total; cart totals come from cartTotal and syncCart refreshes prices via reconcileCart (src/lib/cartHold.ts). Why: the reviewed total must equal the Pix amount.
 - The persisted bag stores ownerId; useCartSync's auth listener calls setOwner, which releases holds and empties the bag on sign-out or account switch. Why: shared devices must not inherit another customer's bag.
-- signProductImages accepts at most SIGN_BATCH paths (src/lib/imageBatch.ts) and resolveImageUrls chunks by the same constant. Why: large catalogs must not exceed the signer limit.
+- resolveImageUrls signs photo paths in chunks of SIGN_BATCH (src/lib/imageBatch.ts). Why: large catalogs must not send one oversized request.
