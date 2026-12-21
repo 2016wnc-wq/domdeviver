@@ -30,10 +30,10 @@ export const Route = createFileRoute("/categoria/$slug")({
     const name = cat?.name ?? "Categoria";
     return {
       meta: [
-        { title: `${name} — Reutilize com Amor` },
-        { name: "description", content: `${name}: ${cat?.tagline ?? "peças de segunda mão"} no bazar virtual Reutilize com Amor.` },
-        { property: "og:title", content: `${name} — Reutilize com Amor` },
-        { property: "og:description", content: cat?.tagline ?? "Bazar virtual" },
+        { title: `${name} — Dom de Viver` },
+        { name: "description", content: `${name}: ${cat?.tagline ?? "peças de segunda mão"} no brechó virtual Dom de Viver.` },
+        { property: "og:title", content: `${name} — Dom de Viver` },
+        { property: "og:description", content: cat?.tagline ?? "Brechó virtual" },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
       ],

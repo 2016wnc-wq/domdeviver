@@ -12,7 +12,7 @@ import { formatPrice, type ProductRow } from "@/lib/shopify";
 import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Painel — Reutilize com Amor" }, { name: "description", content: "Administre peças, pedidos e relatórios do bazar Reutilize com Amor." }, { property: "og:title", content: "Painel — Reutilize com Amor" }, { property: "og:description", content: "Administre peças, pedidos e relatórios do bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Painel — Dom de Viver" }, { name: "description", content: "Administre peças, pedidos e relatórios do brechó Dom de Viver." }, { property: "og:title", content: "Painel — Dom de Viver" }, { property: "og:description", content: "Administre peças, pedidos e relatórios do brechó Dom de Viver." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
@@ -142,7 +142,7 @@ function AdminPage() {
   if (!allowed) return (
     <div className="mx-auto max-w-md px-4 py-16 text-center">
       <h1 className="font-display text-3xl">Área restrita</h1>
-      <p className="mt-2 text-muted-foreground">Este painel é só para a administração do bazar.</p>
+      <p className="mt-2 text-muted-foreground">Este painel é só para a administração do brechó.</p>
       <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Voltar ao início</Link>
     </div>
   );
@@ -155,7 +155,7 @@ function AdminPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="font-display text-4xl">Painel do bazar</h1>
+      <h1 className="font-display text-4xl">Painel do brechó</h1>
       <div className="mt-6 flex flex-wrap gap-2 pb-2">
         {tabs.map(([k, l]) => (
           <button key={k} onClick={() => { setTab(k); setEditing(null); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-wine text-primary-foreground" : "bg-card shadow-soft"}`}>{l}</button>

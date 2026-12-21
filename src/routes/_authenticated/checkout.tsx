@@ -9,7 +9,7 @@ import { formatPrice } from "@/lib/shopify";
 import { ProductImage } from "@/components/store/ProductImage";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
-  head: () => ({ meta: [{ title: "Finalizar compra — Reutilize com Amor" }, { name: "description", content: "Revise seu pedido e escolha como receber suas peças do bazar Reutilize com Amor." }, { property: "og:title", content: "Finalizar compra — Reutilize com Amor" }, { property: "og:description", content: "Revise seu pedido e escolha como receber suas peças do bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Finalizar compra — Dom de Viver" }, { name: "description", content: "Revise seu pedido e escolha como receber suas peças do brechó Dom de Viver." }, { property: "og:title", content: "Finalizar compra — Dom de Viver" }, { property: "og:description", content: "Revise seu pedido e escolha como receber suas peças do brechó Dom de Viver." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: CheckoutPage,
 });
 

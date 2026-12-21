@@ -1,4 +1,4 @@
-// Catálogo do bazar vem do Lovable Cloud (tabela products). O formato "ShopifyProduct"
+// Catálogo do brechó vem do Lovable Cloud (tabela products). O formato "ShopifyProduct"
 // foi mantido para não mudar as vitrines, filtros e página de produto.
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";

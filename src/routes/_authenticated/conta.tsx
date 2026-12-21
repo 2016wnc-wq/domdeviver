@@ -10,7 +10,7 @@ import { PixInfo } from "@/components/store/PixInfo";
 import { orderCode } from "@/lib/pix";
 
 export const Route = createFileRoute("/_authenticated/conta")({
-  head: () => ({ meta: [{ title: "Minha conta — Reutilize com Amor" }, { name: "description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:title", content: "Minha conta — Reutilize com Amor" }, { property: "og:description", content: "Consulte seus dados e pedidos no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Minha conta — Dom de Viver" }, { name: "description", content: "Consulte seus dados e pedidos no brechó Dom de Viver." }, { property: "og:title", content: "Minha conta — Dom de Viver" }, { property: "og:description", content: "Consulte seus dados e pedidos no brechó Dom de Viver." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   validateSearch: (s: Record<string, unknown>): { pedido?: string } => (typeof s["pedido"] === "string" ? { pedido: s["pedido"] } : {}),
   component: ContaPage,
 });

@@ -19,7 +19,7 @@ it("troca tamanhos de roupas por 24 a 48 e limpa seleções incompatíveis", asy
   fireEvent.change(tamanho, { target: { value: "38" } });
   fireEvent.change(tipo, { target: { value: "Botas" } });
   expect(tamanho).toHaveValue("38");
-  fireEvent.change(tipo, { target: { value: "Camisa" } });
+  fireEvent.change(tipo, { target: { value: "Macaquinho" } });
   expect(tamanho).toHaveValue("");
   expect(within(tamanho).getByRole("option", { name: /^M$/ })).toBeInTheDocument();
   expect(within(tamanho).queryByRole("option", { name: /^38$/ })).not.toBeInTheDocument();

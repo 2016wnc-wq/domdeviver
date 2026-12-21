@@ -9,9 +9,9 @@ export function Footer() {
       <ClothesPattern className="py-4 opacity-25 [&_svg]:text-primary-foreground" reverse />
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:grid-cols-3 lg:px-8">
         <div>
-          <p className="font-script text-4xl font-bold">Reutilize com Amor</p>
+          <p className="font-script text-4xl font-bold">Dom de Viver</p>
           <p className="mt-3 max-w-xs text-sm text-primary-foreground/80">
-            Bazar virtual de peças selecionadas com carinho. Cada roupa ganha uma nova história.
+            Brechó virtual de peças selecionadas com carinho. Cada roupa ganha uma nova história.
           </p>
         </div>
         <div>
@@ -33,7 +33,7 @@ export function Footer() {
         </div>
       </div>
       <p className="flex items-center justify-center gap-1 border-t border-primary-foreground/15 py-5 text-xs text-primary-foreground/70">
-        Feito com <Heart className="h-3 w-3 fill-current" /> · © {new Date().getFullYear()} Reutilize com Amor
+        Feito com <Heart className="h-3 w-3 fill-current" /> · © {new Date().getFullYear()} Dom de Viver
       </p>
     </footer>
   );

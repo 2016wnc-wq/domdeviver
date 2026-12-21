@@ -17,6 +17,12 @@
 - [x] Remover "Estado de conservação" da página da peça.
 - [x] Tirar o campo "Estado" do formulário de cadastro de peças no painel.
 
+# Nova marca e catálogo
+- [x] Trocar a marca para Dom de Viver — Brechó Virtual, inclusive na logo e no ícone da aba.
+- [x] Substituir todas as menções a Bazar por Brechó.
+- [x] Adicionar Macaquinho aos tipos de peça e renovar o vestido de mangas bufantes.
+- [x] Testar e conferir as alterações no site.
+
 # Gestão de status dos pedidos
 - [x] Adotar os seis status de pagamento, entrega e cancelamento definidos pelo usuário.
 - [x] Registrar responsável, data e hora de cada mudança de status, visíveis somente às administradoras.

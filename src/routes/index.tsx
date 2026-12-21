@@ -7,14 +7,14 @@ import { Reveal } from "@/components/store/Reveal";
 import { CATEGORIES, getMeta, type CategorySlug } from "@/lib/catalog";
 import { productsQueryOptions } from "@/lib/shopify";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo.jpg.asset.json";
+import logo from "@/assets/logo-dom-de-viver.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Reutilize com Amor — Bazar Virtual de Peças com História" },
+      { title: "Dom de Viver — Brechó Virtual de Peças com História" },
       { name: "description", content: "Garimpe roupas femininas, masculinas, infantojuvenis, brinquedos, bolsas e calçados de segunda mão com medidas reais e provador 3D." },
-      { property: "og:title", content: "Reutilize com Amor — Bazar Virtual" },
+      { property: "og:title", content: "Dom de Viver — Brechó Virtual" },
       { property: "og:description", content: "Peças selecionadas com carinho, medidas reais e provador virtual 3D." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,7 +51,9 @@ function Index() {
         <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 pb-10 pt-8 text-center sm:pb-16 sm:pt-12">
           <img
             src={logo.url}
-            alt="Reutilize com Amor — Bazar Virtual"
+            alt="Dom de Viver — Brechó Virtual"
+            width={1254}
+            height={1254}
             fetchPriority="high"
             className="animate-rise h-56 w-56 rounded-[2.5rem] object-cover shadow-lift sm:h-72 sm:w-72"
           />
@@ -90,10 +92,10 @@ function Index() {
       {/* Apresentação */}
       <Reveal className="mx-auto mt-20 max-w-3xl px-6 text-center">
         <Heart className="mx-auto h-6 w-6 fill-rose text-rose" />
-        <h2 className="mt-3 font-display text-3xl sm:text-4xl">Um bazar feito com <span className="font-script text-5xl text-wine">amor</span></h2>
+        <h2 className="mt-3 font-display text-3xl sm:text-4xl">Um brechó feito com <span className="font-script text-5xl text-wine">amor</span></h2>
       </Reveal>
 
-      <Showcase id="novidades" title="Novidades" subtitle="Acabaram de chegar ao bazar" products={novidades} />
+      <Showcase id="novidades" title="Novidades" subtitle="Acabaram de chegar ao brechó" products={novidades} />
       <Showcase title="Em destaque" subtitle="Garimpos que merecem um olhar especial" products={destaques} />
       <Showcase title="Adicionados recentemente" subtitle="As últimas peças do nosso cabide" products={recentes} />
 

@@ -19,8 +19,8 @@ export const Route = createFileRoute("/produto/$handle")({
     return { product: p, title: p.node.title, description: p.node.description, image: p.node.images.edges[0]?.node.url };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Peça — Reutilize com Amor" }, { name: "robots", content: "noindex" }] };
-    const t = `${loaderData.title} — Reutilize com Amor`;
+    if (!loaderData) return { meta: [{ title: "Peça — Dom de Viver" }, { name: "robots", content: "noindex" }] };
+    const t = `${loaderData.title} — Dom de Viver`;
     return {
       meta: [
         { title: t },
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/produto/$handle")({
   notFoundComponent: () => (
     <div className="p-16 text-center">
       <p className="font-display text-2xl">Peça não encontrada</p>
-      <Link to="/" className="mt-4 inline-block text-wine underline">Voltar ao bazar</Link>
+      <Link to="/" className="mt-4 inline-block text-wine underline">Voltar ao brechó</Link>
     </div>
   ),
   errorComponent: () => <p className="p-16 text-center">Não foi possível carregar esta peça agora.</p>,

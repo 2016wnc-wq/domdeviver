@@ -8,7 +8,7 @@ import { isValidCpf, isValidPhone, normalizeEmail, normalizePhone, isDuplicateEm
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Entrar — Reutilize com Amor" }, { name: "description", content: "Entre ou crie sua conta no bazar Reutilize com Amor." }, { property: "og:title", content: "Entrar — Reutilize com Amor" }, { property: "og:description", content: "Entre ou crie sua conta no bazar Reutilize com Amor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Entrar — Dom de Viver" }, { name: "description", content: "Entre ou crie sua conta no brechó Dom de Viver." }, { property: "og:title", content: "Entrar — Dom de Viver" }, { property: "og:description", content: "Entre ou crie sua conta no brechó Dom de Viver." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuthPage,
 });
 
@@ -89,7 +89,7 @@ function AuthPage() {
     <div className="mx-auto max-w-md px-4 py-16 text-center">
       <h1 className="font-display text-3xl">Link enviado</h1>
       <p className="mt-3 text-muted-foreground">
-        Se <b>{f.email}</b> tiver cadastro no bazar, você recebe um link para criar uma senha nova. Confira também a caixa de spam.
+        Se <b>{f.email}</b> tiver cadastro no brechó, você recebe um link para criar uma senha nova. Confira também a caixa de spam.
       </p>
       <button onClick={() => { setRecuperarSent(false); setMode("entrar"); }} className="mt-6 font-semibold text-wine underline">
         Voltar para entrar

@@ -9,10 +9,10 @@ export const Route = createFileRoute("/busca")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
-      { title: "Buscar peças — Reutilize com Amor" },
-      { name: "description", content: "Encontre roupas, calçados, bolsas e brinquedos no bazar virtual Reutilize com Amor." },
-      { property: "og:title", content: "Buscar peças — Reutilize com Amor" },
-      { property: "og:description", content: "Busque no bazar virtual." },
+      { title: "Buscar peças — Dom de Viver" },
+      { name: "description", content: "Encontre roupas, calçados, bolsas e brinquedos no brechó virtual Dom de Viver." },
+      { property: "og:title", content: "Buscar peças — Dom de Viver" },
+      { property: "og:description", content: "Busque no brechó virtual." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -9,7 +9,7 @@ import { ProductImage } from "@/components/store/ProductImage";
 const input = "mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-hidden focus:ring-2 focus:ring-ring";
 const PECAS = ["vestido", "blusa", "saia", "camisa", "camiseta", "bermuda", "calca", "moletom"];
 
-export const TIPOS = ["Acessórios", "Bermuda", "Blusa", "Bolsa", "Botas", "Brinquedo", "Calça", "Camisa", "Camiseta", "Casaco", "Chinelos", "Macacão", "Mochila", "Moletom", "Saia", "Sandália", "Sapatos", "Short", "Tênis", "Vestido", "Outros calçados", "Outros"];
+export const TIPOS = ["Acessórios", "Bermuda", "Blusa", "Bolsa", "Botas", "Brinquedo", "Calça", "Camisa", "Camiseta", "Casaco", "Chinelos", "Macacão", "Macaquinho", "Mochila", "Moletom", "Saia", "Sandália", "Sapatos", "Short", "Tênis", "Vestido", "Outros calçados", "Outros"];
 
 const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
