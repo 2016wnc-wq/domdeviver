@@ -7,7 +7,7 @@ import { Reveal } from "@/components/store/Reveal";
 import { CATEGORIES, getMeta, type CategorySlug } from "@/lib/catalog";
 import { productsQueryOptions } from "@/lib/shopify";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo-dom-de-viver-vinho.png.asset.json";
+import logo from "@/assets/logo-dom-de-viver-vinho.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,7 +50,7 @@ function Index() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--background)_35%,transparent_75%)]" />
         <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 pb-10 pt-8 text-center sm:pb-16 sm:pt-12">
           <img
-            src={logo.url}
+            src={logo}
             alt="Dom de Viver — Brechó Virtual"
             width={1254}
             height={1254}

@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Menu, Search, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/catalog";
-import logo from "@/assets/logo-dom-de-viver-vinho.png.asset.json";
+import logo from "@/assets/logo-dom-de-viver-vinho.png";
 import { CartDrawer } from "./CartDrawer";
 
 function SearchBox({ onDone }: { onDone?: () => void }) {
@@ -87,7 +87,7 @@ export function Header() {
             </SheetContent>
           </Sheet>
           <Link to="/" className="flex items-center gap-2" aria-label="Dom de Viver — início">
-            <img src={logo.url} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover ring-2 ring-rose-soft" />
+            <img src={logo} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover ring-2 ring-rose-soft" />
             <span className="hidden font-script text-2xl font-bold leading-none text-wine sm:block">
               Dom de <span className="text-rose">Viver</span>
             </span>
