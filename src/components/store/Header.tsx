@@ -9,13 +9,19 @@ import { CartDrawer } from "./CartDrawer";
 
 function SearchBox({ onDone }: { onDone?: () => void }) {
   const navigate = useNavigate();
+  // No painel, a busca filtra os anúncios da própria página em vez de abrir a vitrine.
+  const inAdmin = useLocation({ select: (l) => l.pathname === "/admin" });
+  const adminQ = useLocation({ select: (l) => { const v = (l.search as Record<string, unknown>)["q"]; return typeof v === "string" ? v : ""; } });
   const [q, setQ] = useState("");
+  useEffect(() => { setQ(inAdmin ? adminQ : ""); }, [inAdmin, adminQ]);
+  const searchAdmin = (value: string) => void navigate({ to: "/admin", search: value.trim() ? { q: value } : {}, replace: true });
   return (
     <form
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        void navigate({ to: "/busca", search: { q: q.trim() } });
+        if (inAdmin) searchAdmin(q);
+        else void navigate({ to: "/busca", search: { q: q.trim() } });
         onDone?.();
       }}
       className="flex w-full items-center gap-2 rounded-full border border-border bg-card px-4 py-2 focus-within:ring-2 focus-within:ring-ring"
@@ -23,9 +29,9 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
       <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
       <input
         value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Buscar peças..."
-        aria-label="Buscar"
+        onChange={(e) => { setQ(e.target.value); if (inAdmin) searchAdmin(e.target.value); }}
+        placeholder={inAdmin ? "Buscar no painel..." : "Buscar peças..."}
+        aria-label={inAdmin ? "Buscar no painel" : "Buscar"}
         className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
       />
     </form>

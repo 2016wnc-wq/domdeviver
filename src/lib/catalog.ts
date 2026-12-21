@@ -122,3 +122,15 @@ export function availableOptions(products: ShopifyProduct[], category?: Category
     maxPrice: Math.ceil(Math.max(0, ...items.map((p) => parseFloat(p.node.priceRange.minVariantPrice.amount)))),
   };
 }
+
+const plain = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Busca do painel: todas as palavras digitadas precisam aparecer no título, categoria, tipo ou tamanho (sem diferenciar acentos). */
+export function filterBySearch<T extends { title: string; category: string; tipo?: string | null; tamanho?: string | null }>(items: T[], query: string): T[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return items;
+  return items.filter((p) => {
+    const text = plain([p.title, p.category, CATEGORIES.find((c) => c.slug === p.category)?.name ?? "", p.tipo ?? "", p.tamanho ?? ""].join(" "));
+    return words.every((w) => text.includes(w));
+  });
+}

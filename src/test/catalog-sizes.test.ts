@@ -18,3 +18,20 @@ describe("tamanhos de calçados", () => {
     expect(productSizes("brinquedos", "Brinquedo")).toEqual([]);
   });
 });
+import { filterBySearch } from "@/lib/catalog";
+
+describe("busca do painel", () => {
+  const items = [
+    { title: "Vestido floral", category: "feminino", tipo: "Vestidos", tamanho: "M" },
+    { title: "Calça jeans", category: "masculino", tipo: "Calças", tamanho: "G" },
+  ];
+  it("encontra por título, tipo ou categoria sem diferenciar acentos", () => {
+    expect(filterBySearch(items, "calca")).toEqual([items[1]]);
+    expect(filterBySearch(items, "FLORAL vestido")).toEqual([items[0]]);
+    expect(filterBySearch(items, "masculino")).toEqual([items[1]]);
+    expect(filterBySearch(items, "bolsa")).toEqual([]);
+  });
+  it("mostra tudo quando a busca está vazia", () => {
+    expect(filterBySearch(items, "  ")).toEqual(items);
+  });
+});

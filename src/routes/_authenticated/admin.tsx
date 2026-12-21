@@ -6,13 +6,14 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Reports } from "@/components/admin/Reports";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, filterBySearch } from "@/lib/catalog";
 import { ORDER_STATUS, isInProgressOrder, isCancelledOrder } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
 import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Painel — Dom de Viver" }, { name: "description", content: "Administre peças, pedidos e relatórios do brechó Dom de Viver." }, { property: "og:title", content: "Painel — Dom de Viver" }, { property: "og:description", content: "Administre peças, pedidos e relatórios do brechó Dom de Viver." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  validateSearch: (s: Record<string, unknown>): { q?: string } => (typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
   component: AdminPage,
 });
 
@@ -24,6 +25,7 @@ const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
 
 function AdminPage() {
   const qc = useQueryClient();
+  const { q = "" } = Route.useSearch();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("pecas");
   const [products, setProducts] = useState<ProductRow[]>([]);
@@ -91,6 +93,11 @@ function AdminPage() {
     return () => { clearInterval(t); clearInterval(r); };
   }, [allowed, tab, load]);
 
+  // A busca do cabeçalho vale para as listas de peças: leva a elas quando outra aba está aberta.
+  useEffect(() => {
+    if (q.trim()) setTab((t) => (t === "vendidas" ? t : "pecas"));
+  }, [q]);
+
   const deleteOrder = async (id: string) => {
     if (!window.confirm("Excluir este pedido definitivamente? Peças reservadas voltam à vitrine.")) return;
     const { error } = await supabase.rpc("admin_delete_order", { _order_id: id });
@@ -147,8 +154,13 @@ function AdminPage() {
     </div>
   );
 
-  const onSale = products.filter((p) => p.status !== "vendido");
-  const sold = products.filter((p) => p.status === "vendido");
+  const found = filterBySearch(products, q);
+  const onSale = found.filter((p) => p.status !== "vendido");
+  const sold = found.filter((p) => p.status === "vendido");
+  const searching = q.trim().length > 0;
+  const searchNote = searching && (
+    <p className="mb-3 text-sm text-muted-foreground">Resultados para “{q.trim()}” · <Link to="/admin" className="font-semibold text-wine underline">Limpar busca</Link></p>
+  );
   const activeOrders = orders.filter((o) => isInProgressOrder(o.status));
   const cancelledOrders = orders.filter((o) => isCancelledOrder(o.status));
   const tabs: Array<[Tab, string]> = [["pecas", `Anúncios ativos (${onSale.length})`], ["sacolas", `Itens sacolas de Clientes (${holds.length})`], ["pedidos", `Pedidos em andamento (${activeOrders.length})`], ["vendidas", `Pedidos finalizados e entregues (${sold.length})`], ["relatorios", "Relatório"], ["retirada", "Configuração de entrega"], ["cancelados", `Cancelados (${cancelledOrders.length})`]];
@@ -168,6 +180,8 @@ function AdminPage() {
         ) : (
           <div className="space-y-3">
             <button onClick={() => setEditing("new")} className="rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">+ Cadastrar peça</button>
+            {searchNote}
+            {searching && onSale.length === 0 && <p className="text-muted-foreground">Nenhum anúncio ativo encontrado.</p>}
             {onSale.map((p) => (
               <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-4 shadow-soft sm:flex">
                 <div className="min-w-0 flex-1">
@@ -251,7 +265,8 @@ function AdminPage() {
 
         {tab === "vendidas" && (
           <div className="overflow-x-auto rounded-3xl bg-card p-4 shadow-soft">
-            {sold.length === 0 ? <p className="text-muted-foreground">Nenhuma peça vendida ainda.</p> : (
+            {searchNote}
+            {sold.length === 0 ? <p className="text-muted-foreground">{searching ? "Nenhuma peça vendida encontrada." : "Nenhuma peça vendida ainda."}</p> : (
               <table className="w-full min-w-[560px] text-sm">
                 <thead><tr className="text-left text-muted-foreground"><th className="py-2">Peça</th><th>Categoria</th><th>Tipo</th><th>Vendida em</th><th className="text-right">Preço de venda</th><th /></tr></thead>
                 <tbody>
