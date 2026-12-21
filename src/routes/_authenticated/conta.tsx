@@ -5,6 +5,7 @@ import { ORDER_STATUS } from "@/lib/orders";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
 import { PixInfo } from "@/components/store/PixInfo";
 import { orderCode } from "@/lib/pix";
@@ -53,6 +54,7 @@ function ContaPage() {
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
+    await useCartStore.getState().resetCart().catch(() => undefined);
     await supabase.auth.signOut();
     void navigate({ to: "/auth", replace: true });
   };

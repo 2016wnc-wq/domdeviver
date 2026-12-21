@@ -60,7 +60,7 @@ function ProductPage() {
   const price = product.node.priceRange.minVariantPrice;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-10">
+    <div className="mx-auto max-w-7xl px-4 pt-6 lg:px-8 lg:py-10">
       {cat && (
         <Link to="/categoria/$slug" params={{ slug: cat.slug }} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-wine">
           <ChevronLeft className="h-4 w-4" /> {cat.name}
@@ -102,7 +102,7 @@ function ProductPage() {
           </dl>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" className="flex-1 rounded-full" onClick={add} disabled={!available || isLoading || inCart}>
+            <Button size="lg" className="hidden flex-1 rounded-full lg:inline-flex" onClick={add} disabled={!available || isLoading || inCart}>
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><BagIcon className="h-5 w-5" />{!available ? "Vendido" : inCart ? "Já está na sacola" : "Adicionar à sacola"}</>}
             </Button>
             {canFit && (
@@ -137,6 +137,17 @@ function ProductPage() {
           <FittingRoom garment={{ peca: meta.peca, measures: meta.measures }} defaultType={meta.category === "masculino" ? "masculino" : "feminino"} title={product.node.title} />
         </section>
       )}
+
+      {/* Celular: preço e botão de compra sempre à mão no rodapé da tela. */}
+      <div className="sticky bottom-0 z-30 -mx-4 mt-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-xs text-muted-foreground">{product.node.title}</p>
+          <p className="text-lg font-bold text-wine">{formatPrice(price.amount, price.currencyCode)}</p>
+        </div>
+        <Button size="lg" className="shrink-0 rounded-full" onClick={add} disabled={!available || isLoading || inCart}>
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><BagIcon className="h-5 w-5" />{!available ? "Vendido" : inCart ? "Já está na sacola" : "Adicionar à sacola"}</>}
+        </Button>
+      </div>
 
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent className="max-w-3xl border-0 bg-background p-2">

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Heart, PackageCheck, Ruler, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, Heart, MapPin, QrCode, Ruler, Search } from "lucide-react";
 import { ClothesIcon, ClothesPattern } from "@/components/store/ClothesPattern";
 import { ProductGrid } from "@/components/store/ProductCard";
 import { Reveal } from "@/components/store/Reveal";
@@ -107,8 +107,8 @@ function Index() {
             {[
               { icon: Search, t: "Garimpe", d: "Navegue pelas categorias e use os filtros de tamanho." },
               { icon: Ruler, t: "Confira as medidas", d: "Toda peça tem medidas reais. Algumas têm provador 3D." },
-              { icon: ShieldCheck, t: "Pague com segurança", d: "Finalize na sacola com pagamento protegido." },
-              { icon: PackageCheck, t: "Receba em casa", d: "Embalamos com carinho e enviamos para você." },
+              { icon: QrCode, t: "Pague por Pix", d: "Confirme o pedido e pague pelo QR Code ou Pix copia e cola." },
+              { icon: MapPin, t: "Retire sua peça", d: "Envie o comprovante pelo WhatsApp e combinamos o local de retirada." },
             ].map((s, i) => (
               <div key={s.t} className="text-center">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-soft text-wine"><s.icon className="h-6 w-6" /></span>

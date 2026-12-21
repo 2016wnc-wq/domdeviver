@@ -3,6 +3,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { signProductImages } from "@/lib/images.functions";
+import { chunk, SIGN_BATCH } from "@/lib/imageBatch";
 
 export type ProductRow = Tables<"products">;
 
@@ -41,7 +42,8 @@ export async function resolveImageUrls(paths: string[]): Promise<Record<string, 
   const map: Record<string, string> = {};
   for (const p of paths) if (/^https?:\/\//.test(p)) map[p] = p;
   const stored = [...new Set(paths.filter((p) => !/^https?:\/\//.test(p)))];
-  if (stored.length) Object.assign(map, await signProductImages({ data: { paths: stored } }));
+  const signed = await Promise.all(chunk(stored, SIGN_BATCH).map((part) => signProductImages({ data: { paths: part } })));
+  Object.assign(map, ...signed);
   return map;
 }
 

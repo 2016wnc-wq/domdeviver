@@ -83,18 +83,21 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
     if (images.length === 0) return void toast.error("Adicione pelo menos uma foto antes de salvar a peça.");
     setBusy(true);
     const m = Object.fromEntries(Object.entries(measures).filter(([, v]) => v.trim()).map(([k, v]) => [k, parseFloat(v.replace(",", "."))]).filter(([, v]) => !Number.isNaN(v)));
+    // Peça e valor de compra são gravados juntos: se um falhar, nada é salvo.
     const row = {
       title: f.title.trim(), description: f.description, price, category: f.category,
-      tipo: f.tipo || null, estado: f.estado || null, tamanho: f.tamanho || null, peca: f.peca || null,
-      novidade: f.novidade, destaque: f.destaque, provador: f.provador, measures: m, images, updated_at: new Date().toISOString(),
+      tipo: f.tipo, estado: f.estado, tamanho: f.tamanho, peca: f.peca,
+      novidade: f.novidade, destaque: f.destaque, provador: f.provador, measures: m, images,
+      ...(product ? {} : { handle: `${slugify(f.title)}-${Math.random().toString(36).slice(2, 6)}` }),
     };
-    const { data: saved, error } = product
-      ? await supabase.from("products").update(row).eq("id", product.id).select("id").single()
-      : await supabase.from("products").insert({ ...row, handle: `${slugify(f.title)}-${Math.random().toString(36).slice(2, 6)}` }).select("id").single();
-    const costErr = saved ? (await supabase.from("product_costs").upsert({ product_id: saved.id, cost_price: costPrice, updated_at: new Date().toISOString() })).error : null;
+    const { error } = await supabase.rpc("admin_save_product", {
+      // Sem id a operação cria a peça; os tipos gerados não marcam o parâmetro como opcional.
+      _id: (product?.id ?? null) as unknown as string,
+      _product: row,
+      _cost: costPrice,
+    });
     setBusy(false);
-    if (costErr) return void toast.error("A peça foi salva, mas não foi possível salvar o valor de compra.");
-    if (error) return void toast.error("Não foi possível salvar a peça.");
+    if (error) return void toast.error("Não foi possível salvar a peça. Nada foi alterado; tente novamente.");
     toast.success(product ? "Peça atualizada!" : "Peça cadastrada!");
     onDone();
   };

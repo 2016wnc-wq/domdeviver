@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useCartStore } from "@/stores/cartStore";
 import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
+import { supabase } from "@/integrations/supabase/client";
 
 export function useCartSync() {
   const syncCart = useCartStore((state) => state.syncCart);
@@ -19,4 +20,14 @@ export function useCartSync() {
       window.clearInterval(timer);
     };
   }, [syncCart]);
+
+  // A sacola pertence a uma conta: ao sair, ou ao entrar com outra, ela é esvaziada.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "INITIAL_SESSION" && event !== "SIGNED_IN" && event !== "SIGNED_OUT") return;
+      const userId = session?.user.id ?? null;
+      setTimeout(() => void useCartStore.getState().setOwner(userId), 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 }

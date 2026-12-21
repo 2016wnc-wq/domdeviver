@@ -1,9 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { SIGN_BATCH } from "./imageBatch";
 
 /** Gera links temporários só para fotos de peças visíveis na vitrine. */
 export const signProductImages = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ paths: z.array(z.string().max(300)).max(500) }).parse(d))
+  .inputValidator((d) => z.object({ paths: z.array(z.string().max(300)).max(SIGN_BATCH) }).parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const paths = [...new Set(data.paths)];

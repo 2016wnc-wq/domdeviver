@@ -365,6 +365,10 @@ export type Database = {
         }[]
       }
       admin_delete_order: { Args: { _order_id: string }; Returns: undefined }
+      admin_save_product: {
+        Args: { _cost: number; _id: string; _product: Json }
+        Returns: string
+      }
       cancel_my_order: { Args: { _order_id: string }; Returns: undefined }
       has_role: {
         Args: {
@@ -379,15 +383,26 @@ export type Database = {
         Returns: string
       }
       normalize_customer_phone: { Args: { value: string }; Returns: string }
-      place_order: {
-        Args: {
-          _address: Json
-          _delivery: string
-          _pickup_by: string
-          _product_ids: string[]
-        }
-        Returns: string
-      }
+      place_order:
+        | {
+            Args: {
+              _address: Json
+              _delivery: string
+              _pickup_by: string
+              _product_ids: string[]
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _address: Json
+              _delivery: string
+              _expected_items_total: number
+              _pickup_by: string
+              _product_ids: string[]
+            }
+            Returns: string
+          }
       release_hold: {
         Args: { _product_id: string; _token: string }
         Returns: undefined

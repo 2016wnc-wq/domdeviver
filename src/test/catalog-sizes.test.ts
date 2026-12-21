@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { chunk, SIGN_BATCH } from "@/lib/imageBatch";
 import { isFootwear, productSizes } from "@/lib/catalog";
 
 describe("tamanhos de calçados", () => {
@@ -34,4 +35,11 @@ describe("busca do painel", () => {
   it("mostra tudo quando a busca está vazia", () => {
     expect(filterBySearch(items, "  ")).toEqual(items);
   });
+});
+
+it("divide as fotos da vitrine em lotes que o servidor aceita", () => {
+  const paths = Array.from({ length: SIGN_BATCH * 2 + 1 }, (_, i) => `foto-${i}.jpg`);
+  const parts = chunk(paths, SIGN_BATCH);
+  expect(parts.map((p) => p.length)).toEqual([SIGN_BATCH, SIGN_BATCH, 1]);
+  expect(parts.flat()).toEqual(paths);
 });

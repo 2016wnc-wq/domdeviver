@@ -28,3 +28,12 @@
 - [x] Registrar responsável, data e hora de cada mudança de status, visíveis somente às administradoras.
 - [x] Adicionar observações de pagamento e entrega editáveis pelas administradoras.
 - [x] Validar as regras no banco, os testes e a navegação no painel.
+
+# Melhorias aprovadas em dez/2026
+- [x] Corrigir textos de entrega e pagamento (Pix e retirada combinada).
+- [x] Mesmo valor na sacola, na revisão e no Pix.
+- [x] Salvar peça e valor de compra juntos.
+- [x] Sacola separada por conta.
+- [x] Fotos da vitrine carregadas em lotes.
+- [x] Botão de compra fixo no celular.
+- [ ] Publicação na Vercel: guia pronto em DEPLOY-VERCEL.md; as fotos das peças na Vercel aguardam a decisão do usuário.

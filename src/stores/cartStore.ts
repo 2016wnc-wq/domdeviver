@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { supabase } from "@/integrations/supabase/client";
 import type { ShopifyProduct } from "@/lib/shopify";
-import { holdToken, isExpired } from "@/lib/cartHold";
+import { holdToken, isExpired, reconcileCart } from "@/lib/cartHold";
 
 export interface CartItem {
   product: ShopifyProduct;
@@ -21,9 +21,17 @@ interface CartStore {
   isSyncing: boolean;
   addItem: (item: CartItem) => Promise<void>;
   removeItem: (variantId: string) => Promise<void>;
+  /** Conta dona desta sacola; outra conta no mesmo aparelho começa com a sacola vazia. */
+  ownerId: string | null;
+  /** A loja mudou o preço de uma peça que estava na sacola. */
+  priceChanged: boolean;
   clearCart: () => void;
-  /** Tira da sacola peças que já foram reservadas ou vendidas. */
-  syncCart: () => Promise<void>;
+  /** Esvazia a sacola e devolve as peças à vitrine. */
+  resetCart: () => Promise<void>;
+  /** Liga a sacola à conta que entrou; se for outra conta, ou ninguém, esvazia. */
+  setOwner: (userId: string | null) => Promise<void>;
+  /** Tira peças já reservadas ou vendidas e atualiza os preços. Devolve true se algum preço mudou. */
+  syncCart: () => Promise<boolean>;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -43,20 +51,38 @@ export const useCartStore = create<CartStore>()(
         set({ items: get().items.filter((i) => i.variantId !== variantId) });
         await supabase.rpc("release_hold", { _product_id: variantId, _token: holdToken() });
       },
-      clearCart: () => set({ items: [] }),
+      ownerId: null,
+      priceChanged: false,
+      clearCart: () => set({ items: [], priceChanged: false }),
+      resetCart: async () => {
+        const ids = get().items.map((i) => i.variantId);
+        set({ items: [], priceChanged: false, ownerId: null });
+        await Promise.all(ids.map((id) => supabase.rpc("release_hold", { _product_id: id, _token: holdToken() })));
+      },
+      setOwner: async (userId) => {
+        if (!useCartStore.persist?.hasHydrated()) await useCartStore.persist?.rehydrate();
+        const { ownerId, items } = get();
+        if (ownerId === userId) return;
+        // Sacolas antigas, sem dona registrada, ficam com a primeira conta que entrar.
+        if (userId && (!ownerId || !items.length)) return void set({ ownerId: userId });
+        await get().resetCart();
+        set({ ownerId: userId });
+      },
       syncCart: async () => {
-        const { isSyncing } = get();
         const fresh = get().items.filter((i) => !isExpired(i.expiresAt));
         if (fresh.length !== get().items.length) set({ items: fresh });
-        const items = fresh;
-        if (!items.length || isSyncing) return;
+        if (!fresh.length) {
+          if (get().priceChanged) set({ priceChanged: false });
+          return false;
+        }
+        if (get().isSyncing) return false;
         set({ isSyncing: true });
         try {
-          const { data } = await supabase.from("products").select("id").in("id", items.map((i) => i.variantId)).eq("status", "disponivel");
-          if (data) {
-            const ok = new Set(data.map((d) => d.id));
-            set({ items: get().items.filter((i) => ok.has(i.variantId)) });
-          }
+          const { data } = await supabase.from("products").select("id, price").in("id", fresh.map((i) => i.variantId)).eq("status", "disponivel");
+          if (!data) return false;
+          const { items, priceChanged } = reconcileCart(get().items, data);
+          set({ items, priceChanged: items.length > 0 && (priceChanged || get().priceChanged) });
+          return priceChanged;
         } finally {
           set({ isSyncing: false });
         }
@@ -66,7 +92,7 @@ export const useCartStore = create<CartStore>()(
       name: "rca-sacola",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: (s) => ({ items: s.items }),
+      partialize: (s) => ({ items: s.items, ownerId: s.ownerId }),
     },
   ),
 );

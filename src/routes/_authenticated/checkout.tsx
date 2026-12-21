@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Loader2, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCartStore } from "@/stores/cartStore";
+import { cartTotal } from "@/lib/cartHold";
 import { formatPrice } from "@/lib/shopify";
 import { ProductImage } from "@/components/store/ProductImage";
 
@@ -18,13 +19,13 @@ const input = "mt-1 w-full rounded-xl border border-border bg-card px-4 py-2.5 f
 function CheckoutPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { items, syncCart, clearCart } = useCartStore();
+  const { items, syncCart, clearCart, priceChanged } = useCartStore();
   const [step, setStep] = useState<1 | 2>(1);
   const method = "retirada" as const;
   const [PICKUP_AREAS, setAreas] = useState("");
   const [pickupBy, setPickupBy] = useState<"Eu mesmo(a)" | "Motorista de aplicativo">("Eu mesmo(a)");
   const [busy, setBusy] = useState(false);
-  const total = items.reduce((s, i) => s + parseFloat(i.price.amount), 0);
+  const total = cartTotal(items);
 
   useEffect(() => { void syncCart(); }, [syncCart]);
   useEffect(() => { void supabase.from("store_settings").select("pickup_areas").eq("id", 1).maybeSingle().then(({ data }) => setAreas(data?.pickup_areas ?? "")); }, []);
@@ -32,18 +33,28 @@ function CheckoutPage() {
 
   const place = async () => {
     setBusy(true);
+    // Confere o preço atual antes de criar o pedido: o total revisado é o mesmo do Pix.
+    const changed = await syncCart();
+    const current = useCartStore.getState().items;
+    if (changed || current.length !== items.length) {
+      setBusy(false);
+      toast.info(current.length ? "Sua sacola foi atualizada. Confira o novo total e confirme de novo." : "As peças da sua sacola não estão mais disponíveis.");
+      return;
+    }
     const { data, error } = await supabase.rpc("place_order", {
-      _product_ids: items.map((i) => i.variantId),
+      _product_ids: current.map((i) => i.variantId),
       _delivery: method,
       _pickup_by: pickupBy,
       _address: {},
+      _expected_items_total: cartTotal(current),
     });
-    setBusy(false);
     if (error) {
-      toast.error(error.message.includes("vendidas") ? "Uma peça da sua sacola acabou de ser vendida." : "Não foi possível concluir o pedido agora.");
-      void syncCart();
+      await syncCart();
+      setBusy(false);
+      toast.error(error.message.includes("valor alterado") ? "O valor ou a disponibilidade de uma peça mudou. Confira o total e confirme de novo." : error.message.includes("vendidas") ? "Uma peça da sua sacola acabou de ser vendida." : "Não foi possível concluir o pedido agora.");
       return;
     }
+    setBusy(false);
     clearCart();
     await qc.invalidateQueries();
     toast.success("Pedido feito com amor!");
@@ -103,6 +114,7 @@ function CheckoutPage() {
             <p className="font-semibold">Recebimento</p>
             <p className="mt-1">Retirada em local combinado ({PICKUP_AREAS || "a combinar"}) — {pickupBy}</p>
           </div>
+          {priceChanged && <p role="status" className="rounded-2xl bg-rose-soft p-4 text-sm font-semibold text-wine">O valor de uma peça da sua sacola foi atualizado pela loja. Confira o novo total.</p>}
           <p className="rounded-2xl bg-sky/15 p-4 text-sm">Ao confirmar, as peças ficam reservadas para você. Na próxima tela você verá o QR Code Pix com o valor exato e o botão para enviar o comprovante pelo WhatsApp.</p>
           <div className="flex gap-3">
             <button onClick={() => setStep(1)} className="flex-1 rounded-full border border-border py-3 font-semibold">Voltar</button>

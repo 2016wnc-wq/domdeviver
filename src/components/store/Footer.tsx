@@ -23,11 +23,11 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className="font-display text-lg">Compra segura</p>
+          <p className="font-display text-lg">Como funciona</p>
           <ul className="mt-3 space-y-2 text-sm text-primary-foreground/80">
-            <li>Pagamento protegido no checkout</li>
+            <li>Pagamento por Pix</li>
             <li>Medidas reais em todas as peças</li>
-            <li>Envio para todo o Brasil</li>
+            <li>Retirada em local combinado</li>
             <li>Loja 100% virtual</li>
           </ul>
         </div>

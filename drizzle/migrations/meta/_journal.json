@@ -148,6 +148,13 @@
       "when": 1797290344501,
       "tag": "0020_store_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797885494921,
+      "tag": "0021_atomic_product_save_and_checked_order_total",
+      "breakpoints": true
     }
   ]
 }

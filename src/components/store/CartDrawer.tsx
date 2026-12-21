@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { ArrowRight, Clock, Loader2, Trash2 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useCartStore } from "@/stores/cartStore";
+import { cartTotal } from "@/lib/cartHold";
 import { formatPrice } from "@/lib/shopify";
 import { BagIcon } from "./BagIcon";
 import { ProductImage } from "./ProductImage";
@@ -11,9 +12,9 @@ import { ProductImage } from "./ProductImage";
 export function CartDrawer() {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const { items, isLoading, isSyncing, removeItem, syncCart } = useCartStore();
+  const { items, isLoading, isSyncing, removeItem, syncCart, priceChanged } = useCartStore();
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
-  const totalPrice = items.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
+  const totalPrice = cartTotal(items);
 
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -96,6 +97,7 @@ export function CartDrawer() {
                 ))}
               </div>
               <div className="shrink-0 space-y-4 border-t border-border pt-4">
+                {priceChanged && <p role="status" className="rounded-2xl bg-rose-soft p-3 text-sm font-semibold text-wine">O valor de uma peça da sua sacola foi atualizado pela loja. Confira o novo total.</p>}
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-semibold">Total</span>
                   <span className="text-xl font-bold text-wine">{formatPrice(totalPrice, items[0]?.price.currencyCode)}</span>
@@ -103,7 +105,7 @@ export function CartDrawer() {
                 <Button onClick={handleCheckout} size="lg" className="w-full rounded-full" disabled={isLoading || isSyncing}>
                   {isLoading || isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Finalizar compra<ArrowRight className="ml-2 h-4 w-4" /></>}
                 </Button>
-                <p className="text-center text-xs text-muted-foreground">Pagamento seguro. Peças únicas são reservadas ao concluir o pedido.</p>
+                <p className="text-center text-xs text-muted-foreground">Pagamento por Pix depois de confirmar o pedido. Retirada em local combinado.</p>
               </div>
             </>
           )}
