@@ -7,7 +7,7 @@ import { Reveal } from "@/components/store/Reveal";
 import { CATEGORIES, getMeta, type CategorySlug } from "@/lib/catalog";
 import { productsQueryOptions } from "@/lib/shopify";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo-dom-de-viver.png.asset.json";
+import logo from "@/assets/logo-dom-de-viver-vinho.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({

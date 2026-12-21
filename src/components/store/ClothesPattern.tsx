@@ -5,7 +5,7 @@ const S = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap:
 
 export const ICONS: Record<string, ReactNode> = {
   tshirt: <path {...S} d="M18 10l8-5h12l8 5 8 9-8 6-4-4v31H22V21l-4 4-8-6z" />,
-  dress: <g {...S}><path d="M25 7Q32 13 39 7l3 4c6-3 12 0 13 5 1 5-2 9-7 10l-5-4v9c4 6 8 14 9 23Q32 60 12 54c1-9 5-17 9-23v-9l-5 4c-5-1-8-5-7-10 1-5 7-8 13-5z" /><path d="M21 31q11 4 22 0M16 13q4 5 2 11M48 13q-4 5-2 11M26 35q-3 10-2 20M38 35q3 10 2 20" /></g>,
+  dress: <g {...S}><path d="M28.5 5q3.5 1.5 7 0v3q-3.5 1.5-7 0zM28.5 8c-1 3-4.5 5-5 8.5 0 2 1 3.5 1.5 5.5h14c.5-2 1.5-3.5 1.5-5.5-.5-3.5-4-5.5-5-8.5M25 22v3.5h14V22M25 25.5C22 36 17 47 15 58q8.5 3 17 1.5 8.5 1.5 17-1.5C47 47 42 36 39 25.5" /><path d="M30 10.5l-1 5M32 11v5M34 10.5l1 5M28 27l-1 5M32 27v5M36 27l1 5M37 37l1 22" /></g>,
   shirt: <g {...S}><path d="M20 8l8-3 4 6 4-6 8 3 10 12-7 5-3-3v32H20V22l-3 3-7-5z" /><path d="M32 11v40M30 20h4M30 30h4M30 40h4" /></g>,
   skirt: <path {...S} d="M22 10h20l2 6-2 0 10 36H12l10-36h-2z M22 16h20" />,
   pants: <path {...S} d="M20 8h24l4 50h-10l-6-34-6 34H16z M20 14h24" />,

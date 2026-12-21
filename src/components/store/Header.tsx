@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Menu, Search, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/catalog";
-import logo from "@/assets/logo-dom-de-viver.png.asset.json";
+import logo from "@/assets/logo-dom-de-viver-vinho.png.asset.json";
 import { CartDrawer } from "./CartDrawer";
 
 function SearchBox({ onDone }: { onDone?: () => void }) {
