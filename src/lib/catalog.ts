@@ -17,6 +17,17 @@ export const CATEGORIES: Array<{
 /** Tipos de peça sempre oferecidos no filtro de Feminino e Masculino. */
 export const EXTRA_TIPOS = ["Acessórios", "Sapatos"];
 
+export const FOOTWEAR_SIZES = Array.from({ length: 25 }, (_, i) => String(i + 24));
+
+export function isFootwear(tipo: string) {
+  const normalized = tipo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  return /\b(sapatos?|sandalias?|sandalhas?|chinelos?|botas?|tenis|calcados?|sapatilhas?|rasteirinhas?|mocassins?|scarpins?|tamancos?|coturnos?|alpargatas?|pantufas?)\b/.test(normalized);
+}
+
+export function productSizes(category: string, tipo: string): string[] {
+  return isFootwear(tipo) ? FOOTWEAR_SIZES : CATEGORIES.find((c) => c.slug === category)?.sizes ?? [];
+}
+
 export const MEASURE_LABELS: Record<string, string> = {
   busto: "Busto / Tórax",
   cintura: "Cintura",

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { ProductGrid } from "@/components/store/ProductCard";
 import { ClothesPattern } from "@/components/store/ClothesPattern";
-import { availableOptions, CATEGORIES, EXTRA_TIPOS, filterProducts } from "@/lib/catalog";
+import { availableOptions, CATEGORIES, EXTRA_TIPOS, filterProducts, FOOTWEAR_SIZES, isFootwear } from "@/lib/catalog";
 import { productsQueryOptions } from "@/lib/shopify";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +62,9 @@ function CategoryPage() {
   const tam = search.tam ? search.tam.split(",") : [];
   const filtered = filterProducts(products, { ...search, tam }, cat.slug);
   // Todos os tamanhos oficiais da categoria ficam sempre visíveis.
-  const sizes = cat.sizes;
+  const sizes = search.tipo && isFootwear(search.tipo)
+    ? FOOTWEAR_SIZES
+    : [...cat.sizes, ...FOOTWEAR_SIZES.filter((size) => opts.sizes.includes(size) && !cat.sizes.includes(size))];
   const isKids = cat.slug === "infantojuvenil";
   const isAdult = cat.slug === "feminino" || cat.slug === "masculino";
   const tipos = isAdult ? [...new Set([...opts.tipos, ...EXTRA_TIPOS])] : opts.tipos;
@@ -93,7 +95,7 @@ function CategoryPage() {
         <div className="space-y-4">
           {!isKids && (isAdult || tipos.length > 1) && (
             <FilterRow label="Tipo de peça">
-              {tipos.map((t) => <Chip key={t} active={search.tipo === t} onClick={() => set({ tipo: search.tipo === t ? undefined : t })}>{t}</Chip>)}
+              {tipos.map((t) => <Chip key={t} active={search.tipo === t} onClick={() => set({ tipo: search.tipo === t ? undefined : t, tam: undefined })}>{t}</Chip>)}
             </FilterRow>
           )}
           {sizes.length > 0 && (

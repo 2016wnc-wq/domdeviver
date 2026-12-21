@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, MEASURE_LABELS } from "@/lib/catalog";
+import { CATEGORIES, MEASURE_LABELS, productSizes } from "@/lib/catalog";
 import { IMAGE_BUCKET, resolveAdminImageUrls, type ProductRow } from "@/lib/shopify";
 import { ProductImage } from "@/components/store/ProductImage";
 
 const input = "mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-hidden focus:ring-2 focus:ring-ring";
 const PECAS = ["vestido", "blusa", "saia", "camisa", "camiseta", "bermuda", "calca", "moletom"];
 
-export const TIPOS = ["Acessórios", "Bermuda", "Blusa", "Bolsa", "Brinquedo", "Calça", "Camisa", "Camiseta", "Casaco", "Macacão", "Mochila", "Moletom", "Saia", "Sandália", "Sapatos", "Short", "Tênis", "Vestido", "Outros"];
+export const TIPOS = ["Acessórios", "Bermuda", "Blusa", "Bolsa", "Botas", "Brinquedo", "Calça", "Camisa", "Camiseta", "Casaco", "Chinelos", "Macacão", "Mochila", "Moletom", "Saia", "Sandália", "Sapatos", "Short", "Tênis", "Vestido", "Outros calçados", "Outros"];
 
 const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -31,7 +31,7 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
     if (!product) return;
     void supabase.from("product_costs").select("cost_price").eq("product_id", product.id).maybeSingle().then(({ data }) => { if (data) setCost(String(data.cost_price)); });
   }, [product]);
-  const cat = CATEGORIES.find((c) => c.slug === f.category);
+  const sizes = productSizes(f.category, f.tipo);
 
   useEffect(() => { void resolveAdminImageUrls(images).then((u) => setUrls((p) => ({ ...p, ...u }))); }, [images]);
 
@@ -113,15 +113,18 @@ export function ProductForm({ product, onDone }: { product: ProductRow | null; o
         </label>
         <label className="text-sm font-semibold">Valor de compra (R$)<input className={input} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /><span className="mt-1 block text-xs font-normal text-muted-foreground">Só a administração vê este valor.</span></label>
         <label className="text-sm font-semibold">Tipo de peça (subcategoria)
-          <select className={input} value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}>
+          <select className={input} value={f.tipo} onChange={(e) => {
+            const tipo = e.target.value;
+            setF({ ...f, tipo, tamanho: productSizes(f.category, tipo).includes(f.tamanho) ? f.tamanho : "" });
+          }}>
             <option value="">Escolha...</option>
             {[...TIPOS, ...(f.tipo && !TIPOS.includes(f.tipo) ? [f.tipo] : [])].map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
-        {cat && cat.sizes.length > 0 && (
+        {sizes.length > 0 && (
           <label className="text-sm font-semibold">Tamanho
             <select className={input} value={f.tamanho} onChange={(e) => setF({ ...f, tamanho: e.target.value })}>
-              <option value="">—</option>{cat.sizes.map((s) => <option key={s}>{s}</option>)}
+              <option value="">—</option>{sizes.map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
         )}

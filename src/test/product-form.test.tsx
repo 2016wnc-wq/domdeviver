@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProductForm } from "@/components/admin/ProductForm";
 
@@ -7,6 +7,23 @@ vi.mock("sonner", () => ({ toast: { error: mocks.error, success: vi.fn() } }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: mocks.from, storage: { from: () => ({ upload: mocks.upload }) } } }));
 vi.mock("@/lib/shopify", () => ({ IMAGE_BUCKET: "product-images", resolveAdminImageUrls: async () => ({}) }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+it("troca tamanhos de roupas por 24 a 48 e limpa seleções incompatíveis", async () => {
+  await act(async () => { render(<ProductForm product={null} onDone={vi.fn()} />); });
+  const tipo = screen.getByLabelText("Tipo de peça (subcategoria)");
+  const tamanho = screen.getByLabelText("Tamanho");
+  fireEvent.change(tamanho, { target: { value: "M" } });
+  fireEvent.change(tipo, { target: { value: "Sapatos" } });
+  expect(tamanho).toHaveValue("");
+  expect(within(tamanho).getAllByRole("option").map((o) => o.getAttribute("value") ?? o.textContent)).toEqual(["", ...Array.from({ length: 25 }, (_, i) => String(24 + i))]);
+  fireEvent.change(tamanho, { target: { value: "38" } });
+  fireEvent.change(tipo, { target: { value: "Botas" } });
+  expect(tamanho).toHaveValue("38");
+  fireEvent.change(tipo, { target: { value: "Camisa" } });
+  expect(tamanho).toHaveValue("");
+  expect(within(tamanho).getByRole("option", { name: /^M$/ })).toBeInTheDocument();
+  expect(within(tamanho).queryByRole("option", { name: /^38$/ })).not.toBeInTheDocument();
+});
 
 it("não cadastra uma peça sem foto", async () => {
   await act(async () => { render(<ProductForm product={null} onDone={vi.fn()} />); });
