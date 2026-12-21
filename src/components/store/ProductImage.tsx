@@ -24,5 +24,5 @@ export function ProductImage({ src, alt, className, priority = false }: {
       </div>
     );
   }
-  return <img ref={imageRef} src={src} alt={alt} width={800} height={1000} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} onError={() => setFailedSrc(src)} className={cn("h-full w-full object-cover", className)} />;
+  return <img ref={imageRef} src={src} alt={alt} width={800} height={1000} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} onError={() => setFailedSrc(src)} className={cn("h-full w-full object-cover object-top", className)} />;
 }
