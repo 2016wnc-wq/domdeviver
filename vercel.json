@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/~oauth/:match*",
+      "destination": "https://domdeviver.lovable.app/~oauth/:match*"
+    }
+  ]
+}
