@@ -162,6 +162,13 @@
       "when": 1797885722603,
       "tag": "0022_public_read_photos_of_listed_products",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798131237929,
+      "tag": "0023_admin_visitor_sessions",
+      "breakpoints": true
     }
   ]
 }

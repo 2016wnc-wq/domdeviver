@@ -38,3 +38,8 @@
 - [x] Botão de compra fixo no celular.
 - [x] Adaptar as fotos das peças para abrirem na Vercel.
 - [ ] Publicação na Vercel: guia pronto em DEPLOY-VERCEL.md. Depende do usuário: conectar o GitHub, importar na Vercel e testar o login no endereço novo.
+
+# Acessos ao site
+- [x] Registrar visitas e tempo estimado com acesso aos dados restrito a administradores.
+- [x] Criar a aba Acessos com totais diário/mensal e lista paginada.
+- [x] Testar contagem, identificação, duração, paginação, fuso de Brasília e restrição de acesso para visitantes e contas comuns.

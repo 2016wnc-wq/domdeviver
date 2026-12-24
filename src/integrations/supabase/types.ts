@@ -345,6 +345,39 @@ export type Database = {
         }
         Relationships: []
       }
+      visitor_sessions: {
+        Row: {
+          active_seconds: number
+          id: string
+          last_seen_at: string
+          started_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active_seconds?: number
+          id: string
+          last_seen_at?: string
+          started_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          active_seconds?: number
+          id?: string
+          last_seen_at?: string
+          started_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitor_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -368,6 +401,10 @@ export type Database = {
       admin_save_product: {
         Args: { _cost: number; _id: string; _product: Json }
         Returns: string
+      }
+      admin_visit_report: {
+        Args: { _day?: string; _month: string; _offset?: number }
+        Returns: Json
       }
       cancel_my_order: { Args: { _order_id: string }; Returns: undefined }
       has_role: {
@@ -403,6 +440,10 @@ export type Database = {
             }
             Returns: string
           }
+      record_visit: {
+        Args: { _active_seconds?: number; _token: string }
+        Returns: boolean
+      }
       release_hold: {
         Args: { _product_id: string; _token: string }
         Returns: undefined

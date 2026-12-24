@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { Reports } from "@/components/admin/Reports";
+import { VisitsReport } from "@/components/admin/VisitsReport";
 import { CATEGORIES, filterBySearch } from "@/lib/catalog";
 import { ORDER_STATUS, isInProgressOrder, isCancelledOrder } from "@/lib/orders";
 import { formatPrice, type ProductRow } from "@/lib/shopify";
@@ -13,19 +14,26 @@ import { CATALOG_CHANGED_EVENT } from "@/hooks/useCatalogSync";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Painel — Dom de Viver" }, { name: "description", content: "Administre peças, pedidos e relatórios do brechó Dom de Viver." }, { property: "og:title", content: "Painel — Dom de Viver" }, { property: "og:description", content: "Administre peças, pedidos e relatórios do brechó Dom de Viver." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
-  validateSearch: (s: Record<string, unknown>): { q?: string } => (typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { q?: string; visits_month?: string; visits_day?: string; visits_page?: number; tab?: string } => ({
+    ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
+    ...(typeof s["visits_month"] === "string" ? { visits_month: s["visits_month"] } : {}),
+    ...(typeof s["visits_day"] === "string" ? { visits_day: s["visits_day"] } : {}),
+    ...(typeof s["visits_page"] === "number" && Number.isFinite(s["visits_page"]) ? { visits_page: s["visits_page"] } : {}),
+    ...(typeof s["tab"] === "string" ? { tab: s["tab"] } : {}),
+  }),
   component: AdminPage,
 });
 
 type Order = { id: string; user_id: string; status: string; total: number; created_at: string; delivery_method: string; pickup_by: string | null; address: unknown; observation: string; order_items: Array<{ title: string }> };
-type Tab = "pecas" | "sacolas" | "pedidos" | "vendidas" | "relatorios" | "retirada" | "cancelados";
+type Tab = "pecas" | "sacolas" | "pedidos" | "vendidas" | "relatorios" | "retirada" | "cancelados" | "acessos";
 type Hold = { product_id: string; title: string; price: number; expires_at: string; created_at: string; customer_id: string | null; nome: string; telefone: string; email: string };
 type StatusHistory = { id: string; order_id: string; status: string; changed_by_name: string; changed_at: string };
 const catName = (s: string) => CATEGORIES.find((c) => c.slug === s)?.name ?? s;
 
 function AdminPage() {
   const qc = useQueryClient();
-  const { q = "" } = Route.useSearch();
+  const { q = "", tab: selectedTab } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("pecas");
   const [products, setProducts] = useState<ProductRow[]>([]);
@@ -41,6 +49,7 @@ function AdminPage() {
   const [now, setNow] = useState(() => Date.now());
   const [costs, setCosts] = useState<Record<string, number>>({});
   const [editing, setEditing] = useState<ProductRow | null | "new">(null);
+  useEffect(() => { if (selectedTab === "acessos") setTab("acessos"); }, [selectedTab]);
 
   const load = useCallback(async () => {
     const [{ data: p }, { data: o }, { data: hst }] = await Promise.all([
@@ -164,17 +173,19 @@ function AdminPage() {
   const activeOrders = orders.filter((o) => isInProgressOrder(o.status));
   const cancelledOrders = orders.filter((o) => isCancelledOrder(o.status));
   const tabs: Array<[Tab, string]> = [["pecas", `Anúncios ativos (${onSale.length})`], ["sacolas", `Itens sacolas de Clientes (${holds.length})`], ["pedidos", `Pedidos em andamento (${activeOrders.length})`], ["vendidas", `Pedidos finalizados e entregues (${sold.length})`], ["relatorios", "Relatório"], ["retirada", "Configuração de entrega"], ["cancelados", `Cancelados (${cancelledOrders.length})`]];
+  tabs.push(["acessos", "Acessos"]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="font-display text-4xl">Painel do brechó</h1>
       <div className="mt-6 flex flex-wrap gap-2 pb-2">
         {tabs.map(([k, l]) => (
-          <button key={k} onClick={() => { setTab(k); setEditing(null); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-wine text-primary-foreground" : "bg-card shadow-soft"}`}>{l}</button>
+          <button key={k} onClick={() => { setTab(k); setEditing(null); void navigate({ search: (prev) => ({ ...prev, q: k === "acessos" ? "" : prev.q ?? "", tab: k }) }); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? "bg-wine text-primary-foreground" : "bg-card shadow-soft"}`}>{l}</button>
         ))}
       </div>
 
       <div className="mt-6">
+        {tab === "acessos" && <VisitsReport />}
         {tab === "pecas" && (editing ? (
           <ProductForm product={editing === "new" ? null : editing} onDone={() => { setEditing(null); void load(); }} />
         ) : (

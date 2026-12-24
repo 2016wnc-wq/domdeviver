@@ -16,6 +16,7 @@ import { Header } from "@/components/store/Header";
 import { Footer } from "@/components/store/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { useCartSync } from "@/hooks/useCartSync";
+import { useVisitTracking } from "@/hooks/useVisitTracking";
 import { useCatalogSync } from "@/hooks/useCatalogSync";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -133,6 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useCartSync();
+  useVisitTracking();
   useCatalogSync(queryClient);
   const router = useRouter();
   useEffect(() => {

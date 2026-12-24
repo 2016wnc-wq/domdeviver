@@ -32,6 +32,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
+      <p className="mx-auto max-w-3xl px-6 pb-6 text-center text-xs text-primary-foreground/70">Para acompanhamento da loja, registramos a data e o tempo estimado das visitas. Ao entrar na conta, o acesso é associado ao seu nome, e-mail e telefone cadastrados. Este histórico é visível somente para administradores.</p>
       <p className="flex items-center justify-center gap-1 border-t border-primary-foreground/15 py-5 text-xs text-primary-foreground/70">
         Feito com <Heart className="h-3 w-3 fill-current" /> · © {new Date().getFullYear()} Dom de Viver
       </p>
